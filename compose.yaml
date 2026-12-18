@@ -1,0 +1,95 @@
+name: cscm-sd-portal
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE in .env}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a strong DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - backend
+
+  app:
+    image: ${APP_IMAGE:-cscm-sd-portal:local}
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env before starting}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      SESSION_SECURE_COOKIE: "true"
+      FILESYSTEM_DISK: public
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+    volumes:
+      - public_uploads:/var/www/html/storage/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
+  queue:
+    image: ${APP_IMAGE:-cscm-sd-portal:local}
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env before starting}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      SESSION_SECURE_COOKIE: "true"
+      FILESYSTEM_DISK: public
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--no-interaction"]
+    volumes:
+      - public_uploads:/var/www/html/storage/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    volumes:
+      - public_uploads:/srv/public:ro
+    expose:
+      - "80"
+    networks:
+      - backend
+
+volumes:
+  postgres_data:
+  public_uploads:
+
+networks:
+  backend:
+    driver: bridge

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 447 447" role="img" aria-labelledby="title desc">
+  <title id="title">CSCM-SD</title>
+  <desc id="desc">Consejo de Seguridad Ciudadana Municipal de Santo Domingo</desc>
+  <rect width="447" height="447" fill="#2A1C48"/>
+  <g aria-hidden="true">
+    <path fill="#03B1D6" d="m20 103 24 5v29l-24-5z"/>
+    <path fill="#fff" d="m20 143 24 5v28l-24-5z"/>
+    <path fill="#07A950" d="m20 183 24 5v28l-24-5z"/>
+    <path fill="#fff" d="m20 223 24 5v13l-24-5z"/>
+    <path fill="#EB2C45" d="m20 242 24 5v24l-24-5z"/>
+    <path fill="#F8923A" d="m20 272 24 5v69l-24-31z"/>
+  </g>
+  <g fill="#fff" font-family="Arial Narrow, Arial, sans-serif" font-stretch="condensed" font-weight="400">
+    <text x="82" y="117" font-size="39" letter-spacing="-1">CSCM-SD</text>
+    <text x="82" y="177" font-size="49" letter-spacing="-2">CONSEJO DE</text>
+    <text x="82" y="232" font-size="49" letter-spacing="-2">SEGURIDAD</text>
+    <text x="82" y="287" font-size="49" letter-spacing="-2">CIUDADANA</text>
+    <text x="82" y="342" font-size="49" letter-spacing="-2">MUNICIPAL</text>
+  </g>
+</svg>

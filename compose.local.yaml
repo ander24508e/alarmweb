@@ -1,0 +1,18 @@
+services:
+  app:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      SESSION_SECURE_COOKIE: "false"
+      MAIL_MAILER: log
+
+  queue:
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      SESSION_SECURE_COOKIE: "false"
+      MAIL_MAILER: log
+
+  web:
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
