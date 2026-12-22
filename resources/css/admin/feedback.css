@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Retroalimentación e interacción: carga (skeleton), notificaciones,
+   confirmaciones, paleta de comandos, atajos y animaciones.
+   ========================================================================== */
+
+/* ---- Skeleton ----------------------------------------------------------- */
+
+.adm-skeleton { display: grid; gap: .6rem; padding: 1rem; }
+.adm-skel {
+    display: block;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #E6EAF5 0%, #F3F5FC 40%, #E6EAF5 80%);
+    background-size: 300% 100%;
+    animation: adm-shimmer 1.2s ease-in-out infinite;
+}
+.adm-skel-row { height: 2.4rem; }
+.adm-skel-media { height: 11rem; border-radius: var(--adm-radius-sm); }
+.adm-skel-title { width: 70%; height: 1.4rem; }
+.adm-skel-line { height: .9rem; }
+.adm-skel-line.short { width: 45%; }
+.adm-skeleton-detail { padding: 0; }
+
+/* ---- Notificaciones flotantes ----------------------------------------- */
+
+.adm-toasts { position: fixed; z-index: 1090; right: 1rem; bottom: 1rem; display: grid; gap: .5rem; width: min(360px, calc(100vw - 2rem)); }
+.adm-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    width: 100%;
+    padding: .75rem .85rem;
+    border: 0;
+    border-left: 4px solid var(--adm-success);
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-ink);
+    background: #fff;
+    box-shadow: var(--adm-shadow-lg);
+    font-size: .8125rem;
+}
+.adm-toast.is-error { border-left-color: var(--adm-danger); }
+.adm-toast.is-info { border-left-color: var(--adm-primary); }
+.adm-toast > i { margin-top: .05rem; color: var(--adm-success); font-size: 1.05rem; }
+.adm-toast.is-error > i { color: var(--adm-danger); }
+.adm-toast.is-info > i { color: var(--adm-primary); }
+.adm-toast .btn-close { margin-left: auto; font-size: .65rem; }
+.adm-toast.showing, .adm-toast.show { animation: adm-slide-up var(--adm-normal) var(--adm-ease); }
+
+/* ---- Confirmaciones (SweetAlert2) -------------------------------------- */
+
+.adm-swal.swal2-popup { width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem 1.25rem 1rem; border-radius: var(--adm-radius); font-family: var(--adm-font); }
+.adm-swal .swal2-title { padding: .25rem 0 0; color: var(--adm-ink); font-size: 1.05rem; font-weight: 700; }
+.adm-swal .swal2-html-container { margin: .6rem 0 0; color: var(--adm-muted); font-size: .875rem; }
+.adm-swal .swal2-icon { width: 3.25rem; height: 3.25rem; margin: .5rem auto 0; border-width: .2rem; }
+.adm-swal .swal2-icon .swal2-icon-content { font-size: 2rem; }
+.adm-swal .swal2-actions { gap: .5rem; margin-top: 1.1rem; }
+
+/* ---- Paleta de comandos y atajos --------------------------------------- */
+
+.adm-header-search {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    width: min(22rem, 32vw);
+    height: 34px;
+    padding: 0 .5rem 0 .7rem;
+    margin-left: 1rem;
+    border: 1px solid var(--adm-border);
+    border-radius: 999px;
+    color: var(--adm-muted);
+    background: var(--adm-bg);
+    font-size: .8125rem;
+    transition: border-color var(--adm-fast), background-color var(--adm-fast);
+}
+.adm-header-search:hover { border-color: var(--adm-border-strong); background: #fff; }
+.adm-header-search span { flex: 1 1 auto; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+
+.adm-cmd .modal-dialog { max-width: 36rem; margin-top: 12vh; }
+.adm-cmd .modal-content { overflow: hidden; border: 0; border-radius: 12px; box-shadow: 0 24px 64px rgba(0, 4, 23, .35); }
+.adm-cmd-search { display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem; border-bottom: 1px solid var(--adm-border); }
+.adm-cmd-search i { color: var(--adm-muted); font-size: 1.05rem; }
+.adm-cmd-search input { flex: 1 1 auto; border: 0; outline: 0; color: var(--adm-ink); background: transparent; font-size: .95rem; }
+.adm-cmd-list { overflow: auto; max-height: min(60vh, 26rem); margin: 0; padding: .4rem; list-style: none; }
+.adm-cmd-group { padding: .55rem .65rem .25rem; color: var(--adm-muted); font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.adm-cmd-item { display: flex; align-items: center; gap: .65rem; padding: .55rem .65rem; border-radius: var(--adm-radius-sm); color: var(--adm-ink); font-size: .875rem; text-decoration: none; }
+.adm-cmd-item i { width: 1.1rem; color: var(--adm-muted); text-align: center; }
+.adm-cmd-item small { margin-left: auto; color: var(--adm-muted); font-size: .72rem; }
+.adm-cmd-item.is-active, .adm-cmd-item:hover { color: var(--adm-ink); background: var(--adm-panel); }
+.adm-cmd-item.is-active i { color: var(--adm-primary); }
+.adm-cmd-empty { padding: 1.5rem 1rem; color: var(--adm-muted); font-size: .8125rem; text-align: center; }
+.adm-cmd-foot { display: flex; flex-wrap: wrap; gap: 1rem; padding: .55rem 1rem; border-top: 1px solid var(--adm-border); color: var(--adm-muted); background: var(--adm-bg); font-size: .72rem; }
+
+.adm-shortcuts .modal-content { border: 0; border-radius: 12px; }
+.adm-shortcuts .modal-title { font-size: 1rem; font-weight: 700; }
+.adm-shortcut-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .25rem 1.5rem; margin: 0; }
+.adm-shortcut-list > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--adm-border); }
+.adm-shortcut-list dt { font-size: .8125rem; font-weight: 500; }
+.adm-shortcut-list dd { display: flex; gap: .25rem; margin: 0; white-space: nowrap; }
+.adm-shortcuts h3 { margin: 1rem 0 .25rem; color: var(--adm-muted); font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.adm-shortcuts h3:first-child { margin-top: 0; }
+
+.adm-kbd-hint { color: var(--adm-muted); font-size: .72rem; }
+.adm-unsaved-hint { display: inline-flex; align-items: center; gap: .4rem; color: var(--adm-warning); font-size: .78rem; font-weight: 600; }
+.adm-unsaved-hint i { font-size: .5rem; }
+
+/* Indicador de errores en pestañas */
+.admin-tabbar .nav-link.has-error { color: var(--adm-danger); }
+.admin-tabbar .nav-link.has-error::after { width: 7px; height: 7px; border-radius: 50%; background: var(--adm-danger); content: ""; }
+.admin-tabbar .nav-link.active.has-error { color: #fff; }
+.admin-tabbar .nav-link.active.has-error::after { background: #FF8A9B; }
+
+/* Toque de "G" pendiente (navegación por teclado) */
+.adm-key-pending { position: fixed; z-index: 1095; bottom: 1rem; left: 50%; padding: .4rem .8rem; border-radius: 999px; color: #fff; background: var(--adm-sidebar-bg); box-shadow: var(--adm-shadow-lg); font-size: .78rem; transform: translateX(-50%); animation: adm-slide-up var(--adm-fast) var(--adm-ease); }
+
+/* ---- Animaciones -------------------------------------------------------- */
+
+@keyframes adm-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@keyframes adm-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes adm-slide-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes adm-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.adm-main > * { animation: adm-fade-in var(--adm-normal) var(--adm-ease) both; }
+
+@media (max-width: 991.98px) {
+    .adm-header-search { width: auto; margin-left: auto; padding: 0 .6rem; }
+    .adm-header-search span, .adm-header-search kbd { display: none; }
+    .adm-header-actions { margin-left: 0; }
+}

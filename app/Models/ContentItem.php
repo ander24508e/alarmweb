@@ -36,6 +36,37 @@ class ContentItem extends Model
         return $query->where('type', $type instanceof ContentType ? $type->value : $type);
     }
 
+    /**
+     * Dirección del registro en el portal público, o null si no tiene página propia.
+     */
+    public function publicUrl(): ?string
+    {
+        return match ($this->type) {
+            ContentType::Services->value => route('community.page'),
+            ContentType::News->value => route('news.show', $this->slug),
+            ContentType::Campaigns->value => route('campaigns.show', $this->slug),
+            ContentType::Trainings->value => route('training.show', $this->slug),
+            ContentType::Pages->value => match ($this->slug) {
+                'nosotros' => route('about.show'),
+                'alarmas-comunitarias' => route('community.page'),
+                'alerta-global' => route('app.page'),
+                default => route('pages.show', $this->slug),
+            },
+            ContentType::Gallery->value => route('gallery.index'),
+            ContentType::Faqs->value => route('faq.index'),
+            ContentType::Documents->value => route('transparency.index'),
+            ContentType::Banners->value => route('home'),
+            default => null,
+        };
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return ! $this->trashed()
+            && $this->status === 'published'
+            && ($this->published_at === null || $this->published_at->isPast());
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published')

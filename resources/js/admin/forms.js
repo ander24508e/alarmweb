@@ -189,3 +189,28 @@ contentPreviewFile?.addEventListener('change', () => {
     });
     reader.readAsDataURL(file);
 });
+
+// Filtros que recargan la página (multimedia, enlaces): envío automático.
+document.querySelectorAll('form[data-adm-autosubmit]').forEach((form) => {
+    let debounce;
+    const submit = (refocus) => {
+        try { if (refocus) sessionStorage.setItem('adm.refocus', '1'); } catch { /* sin almacenamiento */ }
+        form.requestSubmit();
+    };
+    form.addEventListener('change', (event) => { if (event.target.matches('select')) submit(false); });
+    form.addEventListener('input', (event) => {
+        if (!event.target.matches('[data-adm-search]')) return;
+        clearTimeout(debounce);
+        debounce = setTimeout(() => submit(true), 500);
+    });
+
+    // Tras recargar, devolver el foco al buscador con el cursor al final.
+    try {
+        if (sessionStorage.getItem('adm.refocus')) {
+            sessionStorage.removeItem('adm.refocus');
+            const search = form.querySelector('[data-adm-search]');
+            search?.focus();
+            search?.setSelectionRange(search.value.length, search.value.length);
+        }
+    } catch { /* sin almacenamiento */ }
+});

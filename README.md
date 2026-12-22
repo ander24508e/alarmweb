@@ -14,7 +14,7 @@ Incluye portada administrable, información de alarmas comunitarias, páginas in
 ## Desarrollo local con Docker
 
 1. Copia `.env.example` a `.env`.
-2. Define `APP_URL=http://localhost:8080`, `DB_PASSWORD` y `ADMIN_INITIAL_PASSWORD` con valores únicos. En local deja `MAIL_MAILER=log`.
+2. Define `APP_URL=http://localhost:8080`, `DB_PASSWORD` con un valor único. En local deja `MAIL_MAILER=log`.
 3. Genera una llave y copia el valor mostrado a `APP_KEY` en `.env`:
 
    ```sh
@@ -29,7 +29,7 @@ Incluye portada administrable, información de alarmas comunitarias, páginas in
 
 5. Abre <http://localhost:8080> y entra al panel en <http://localhost:8080/admin/login>.
 
-La cuenta inicial es `admin@cscm-sd.local`; cambia su contraseña desde **Mi cuenta** después de entrar. Para cargar contenido de demostración solo en local, ejecuta `docker compose -f docker-compose.yml -f compose.local.yaml exec app php artisan db:seed --class=DemoContentSeeder`. El arranque automático nunca publica datos de ejemplo.
+La cuenta administradora es fija y se crea sola al migrar (`migrate --force` o `migrate:fresh --seed`): usuario `admin@cscm-sd.local`, contraseña `CscmSD-Admin#2026` (definidas en `database/seeders/AdminUserSeeder.php`). Para cargar contenido de demostración solo en local, ejecuta `docker compose -f docker-compose.yml -f compose.local.yaml exec app php artisan db:seed --class=DemoContentSeeder`. El arranque automático nunca publica datos de ejemplo.
 
 ## Desarrollo con Laragon
 
@@ -76,10 +76,10 @@ npm run build
 
 1. Crea la aplicación como **Docker Compose** desde el repositorio y selecciona `./docker-compose.yml` en **Compose Path**.
 2. Añade las variables de `.env.example` desde **Environment**. Usa `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://alarmweb.condoresoftware.com`, una `APP_KEY` persistente y contraseñas nuevas. No copies barras invertidas al pegar las variables.
-3. Configura `DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` y `ADMIN_INITIAL_PASSWORD`. El valor de `ADMIN_INITIAL_PASSWORD` se usa solo al crear la cuenta. No publiques directamente los puertos de PostgreSQL ni PHP-FPM.
+3. Configura `DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`. No publiques directamente los puertos de PostgreSQL ni PHP-FPM.
 4. Asocia el dominio al servicio `web`, **puerto 8000**. Nginx escucha en ese puerto para coincidir con la configuración actual de Dokploy. Dokploy gestiona TLS; configura `SESSION_SECURE_COOKIE=true` para HTTPS. El endpoint de salud público es `/up`.
 5. Despliega. `deploy/entrypoint.sh` ejecuta `migrate --force`, `SiteSettingsSeeder`, `AdminUserSeeder` y `optimize` antes de iniciar PHP-FPM. La cola y Nginx esperan a que `app` esté listo.
-6. Entra con `admin@cscm-sd.local` y la contraseña inicial configurada, luego cámbiala desde **Mi cuenta**. Configura SMTP real para restablecimiento de contraseña y verificación de correo.
+6. Entra con `admin@cscm-sd.local` / `CscmSD-Admin#2026`. El nombre y el correo no se editan desde el panel; la contraseña se puede cambiar desde **Mi cuenta** o con `php artisan admin:password`, y las migraciones posteriores no la sobrescriben. Configura SMTP real para restablecimiento de contraseña y verificación de correo.
 
 En producción no ejecutes `db:seed` completo: también publica ejemplos de demostración. El script de arranque usa solo los dos seeders necesarios y no reemplaza la contraseña de una cuenta existente.
 

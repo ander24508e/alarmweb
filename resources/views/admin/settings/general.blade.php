@@ -47,7 +47,7 @@
             </section>
         </aside>
         <div class="col-12 col-xl-8 order-2 order-xl-2">
-            <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="admin-tabbed-form" data-tabbed-form novalidate>
+            <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="admin-tabbed-form" data-tabbed-form data-adm-unsaved-guard novalidate>
                 @csrf @method('PUT')
                 <input type="hidden" name="active_tab" value="{{ $activeSettingsTab }}" data-active-tab-input>
                 <div class="admin-tabbar-wrap">
@@ -108,7 +108,7 @@
                         </div>
                     </section>
                 </div>
-                <div class="admin-form-actions d-flex flex-wrap justify-content-end gap-2"><button class="btn btn-institutional btn-lg" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i> Guardar configuración</button></div>
+                <x-admin.form-actions><button class="btn btn-institutional" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Guardar configuración</button></x-admin.form-actions>
             </form>
         </div>
     </div>

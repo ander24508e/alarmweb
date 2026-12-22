@@ -32,12 +32,20 @@
             default => 'secondary',
         };
     @endphp
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
-        <div><p class="eyebrow mb-2">{{ $contentType->label() }}</p><h1 class="h2 fw-bold mb-1">{{ $editing ? 'Editar' : 'Crear' }} {{ strtolower($contentType->singularLabel()) }}</h1><p class="text-secondary mb-0">Organiza la información y revisa su publicación antes de guardar.</p></div>
-        <a class="btn btn-outline-secondary" href="{{ route('admin.content.index', ['type' => $contentType->value]) }}">Volver a {{ strtolower($contentType->label()) }}</a>
-    </div>
+    @php
+        $back = $back ?? '';
+        $listUrl = route('admin.content.index', ['type' => $contentType->value]).($back !== '' ? '?'.$back : '');
+    @endphp
+    <x-admin.page-header :eyebrow="$contentType->label()" :title="($editing ? 'Editar' : 'Crear').' '.mb_strtolower($contentType->singularLabel())" description="Organiza la información y revisa su publicación antes de guardar.">
+        <x-slot:actions>
+            <a class="btn btn-outline-secondary" href="{{ $listUrl }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a {{ mb_strtolower($contentType->label()) }}</a>
+            @if ($editing && $item->isPubliclyVisible() && $item->publicUrl())
+                <a class="btn btn-outline-secondary" href="{{ $item->publicUrl() }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-eye" aria-hidden="true"></i> Ver en el portal</a>
+            @endif
+        </x-slot:actions>
+    </x-admin.page-header>
     @if ($errors->any())<div class="alert alert-danger" role="alert"><strong>Revisa estos campos:</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-    <div class="row g-4 align-items-start admin-form-layout" data-tab-layout>
+    <div class="row g-3 align-items-start admin-form-layout" data-tab-layout>
         <aside class="col-12 col-xl-4 order-1 order-xl-1">
             <section class="admin-card admin-summary-sticky">
                 <p class="eyebrow mb-3">Resumen</p>
@@ -55,8 +63,9 @@
             </section>
         </aside>
         <div class="col-12 col-xl-8 order-2 order-xl-2">
-            <form method="POST" action="{{ $editing ? route('admin.content.update', ['type' => $contentType->value, 'id' => $item->id]) : route('admin.content.store', ['type' => $contentType->value]) }}" enctype="multipart/form-data" class="admin-tabbed-form" data-tabbed-form novalidate>
+            <form method="POST" action="{{ $editing ? route('admin.content.update', ['type' => $contentType->value, 'id' => $item->id]) : route('admin.content.store', ['type' => $contentType->value]) }}" enctype="multipart/form-data" class="admin-tabbed-form" data-tabbed-form data-adm-unsaved-guard novalidate>
                 @csrf @if ($editing) @method('PUT') @endif
+                <input type="hidden" name="back" value="{{ $back }}">
                 <input type="hidden" name="active_tab" value="{{ $activeContentTab }}" data-active-tab-input>
                 <div class="admin-tabbar-wrap">
                     <div class="nav nav-pills admin-tabbar" role="tablist" aria-label="Pasos del contenido">
@@ -128,7 +137,10 @@
                         </div></div>
                     </section>
                 </div>
-                <div class="admin-form-actions d-flex flex-wrap justify-content-end gap-2"><a class="btn btn-outline-secondary btn-lg" href="{{ route('admin.content.index', ['type' => $contentType->value]) }}">Cancelar</a><button class="btn btn-institutional btn-lg" type="submit">{{ $editing ? 'Guardar cambios' : 'Crear contenido' }}</button></div>
+                <x-admin.form-actions>
+                    <a class="btn btn-outline-secondary" href="{{ $listUrl }}">Cancelar</a>
+                    <button class="btn btn-institutional" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> {{ $editing ? 'Guardar cambios' : 'Crear contenido' }}</button>
+                </x-admin.form-actions>
             </form>
         </div>
     </div>

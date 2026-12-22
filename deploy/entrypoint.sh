@@ -7,7 +7,6 @@ cd /var/www/html
 # database, so migrations and seeders run once per application start.
 if [ "${1:-}" = "php-fpm" ]; then
     : "${APP_KEY:?Set APP_KEY in the deployment environment}"
-    : "${ADMIN_INITIAL_PASSWORD:?Set a unique ADMIN_INITIAL_PASSWORD before deployment}"
 
     mkdir -p storage/framework/cache/data storage/framework/sessions \
         storage/framework/views storage/logs storage/app/private \

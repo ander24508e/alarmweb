@@ -18,9 +18,9 @@ class FixedAdminAccountTest extends TestCase
 
         $admin = User::query()->where('is_admin', true)->sole();
 
-        $this->assertSame(config('admin.name'), $admin->name);
-        $this->assertSame(config('admin.email'), $admin->email);
-        $this->assertTrue(Hash::check(config('admin.initial_password'), $admin->password));
+        $this->assertSame(AdminUserSeeder::NAME, $admin->name);
+        $this->assertSame(AdminUserSeeder::EMAIL, $admin->email);
+        $this->assertTrue(Hash::check(AdminUserSeeder::PASSWORD, $admin->password));
         $this->assertNotNull($admin->email_verified_at);
     }
 
@@ -43,8 +43,8 @@ class FixedAdminAccountTest extends TestCase
         $this->seed(AdminUserSeeder::class);
 
         $admin = User::query()->where('is_admin', true)->sole();
-        $this->assertSame(config('admin.name'), $admin->name);
-        $this->assertSame(config('admin.email'), $admin->email);
+        $this->assertSame(AdminUserSeeder::NAME, $admin->name);
+        $this->assertSame(AdminUserSeeder::EMAIL, $admin->email);
     }
 
     public function test_console_command_changes_only_the_password(): void
@@ -58,7 +58,7 @@ class FixedAdminAccountTest extends TestCase
 
         $admin = User::query()->where('is_admin', true)->sole();
         $this->assertTrue(Hash::check('Consola-Clave#2027', $admin->password));
-        $this->assertSame(config('admin.email'), $admin->email);
+        $this->assertSame(AdminUserSeeder::EMAIL, $admin->email);
     }
 
     public function test_console_command_rejects_weak_passwords(): void
@@ -71,6 +71,6 @@ class FixedAdminAccountTest extends TestCase
             ->assertFailed();
 
         $admin = User::query()->where('is_admin', true)->sole();
-        $this->assertTrue(Hash::check(config('admin.initial_password'), $admin->password));
+        $this->assertTrue(Hash::check(AdminUserSeeder::PASSWORD, $admin->password));
     }
 }

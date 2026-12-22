@@ -15,31 +15,159 @@ use Illuminate\View\View;
 
 class ContentAdminController extends Controller
 {
+    /** Filtros del listado que se conservan al editar y volver. */
+    private const LIST_PARAMS = ['q', 'filter', 'periodo', 'orden', 'page', 'sel'];
+
+    public const FILTERS = ['all' => 'Activos', 'published' => 'Publicados', 'draft' => 'Borradores', 'deleted' => 'Papelera'];
+
+    public const PERIODS = ['' => 'Cualquier fecha', '7' => 'Últimos 7 días', '30' => 'Últimos 30 días', '90' => 'Últimos 90 días', '365' => 'Último año'];
+
+    public const SORTS = [
+        'recientes' => ['Modificados recientemente', 'updated_at', 'desc'],
+        'antiguos' => ['Modificados hace más tiempo', 'updated_at', 'asc'],
+        'titulo' => ['Título (A-Z)', 'title', 'asc'],
+        'titulo-desc' => ['Título (Z-A)', 'title', 'desc'],
+        'publicacion' => ['Fecha de publicación', 'published_at', 'desc'],
+        'orden' => ['Orden manual', 'sort_order', 'asc'],
+    ];
+
     public function index(Request $request, string $type): View
     {
         $contentType = $this->contentType($type);
-        $query = ContentItem::query()->ofType($contentType)->withTrashed()->latest('updated_at');
+        $filters = $this->listFilters($request);
+        [, $sortColumn, $sortDirection] = self::SORTS[$filters['orden']];
 
-        match ($request->query('filter')) {
+        $query = ContentItem::query()->ofType($contentType)->withTrashed()
+            ->orderBy($sortColumn, $sortDirection)->orderByDesc('id');
+
+        match ($filters['filter']) {
             'published' => $query->where('status', 'published')->whereNull('deleted_at'),
             'draft' => $query->where('status', 'draft')->whereNull('deleted_at'),
             'deleted' => $query->onlyTrashed(),
             default => $query->whereNull('deleted_at'),
         };
 
-        return view('admin.content.index', [
+        if ($filters['q'] !== '') {
+            $term = '%'.addcslashes($filters['q'], '%_\\').'%';
+            $query->where(fn ($search) => $search->where('title', 'like', $term)
+                ->orWhere('slug', 'like', $term)
+                ->orWhere('excerpt', 'like', $term)
+                ->orWhere('category', 'like', $term));
+        }
+
+        if ($filters['periodo'] !== '') {
+            $query->where('updated_at', '>=', now()->subDays((int) $filters['periodo']));
+        }
+
+        $items = $query->paginate(15)->withQueryString();
+        $selected = $filters['sel']
+            ? ContentItem::query()->ofType($contentType)->withTrashed()->find($filters['sel'])
+            : null;
+        $selected ??= $items->first();
+
+        $data = [
             'contentType' => $contentType,
-            'items' => $query->paginate(15)->withQueryString(),
-            'filter' => $request->query('filter', 'all'),
+            'items' => $items,
+            'filter' => $filters['filter'],
+            'filters' => $filters,
+            'selected' => $selected,
+            'counts' => $this->filterCounts($contentType),
+            'backQuery' => $this->backQuery($filters),
+            'listQuery' => $this->backQuery(['sel' => ''] + $filters),
+            // Alarmas comunitarias admite una sola ficha: acceso directo a su edición.
+            'singleOffering' => $contentType === ContentType::Services
+                ? ContentItem::query()->ofType($contentType)->withTrashed()->oldest('id')->first()
+                : null,
+        ];
+
+        // Búsqueda dinámica: solo se reemplaza el listado.
+        if ($request->header('X-Admin-Partial') === 'list') {
+            return view('admin.content.partials.list', $data);
+        }
+
+        return view('admin.content.index', $data);
+    }
+
+    public function show(Request $request, string $type, int $id): View
+    {
+        $contentType = $this->contentType($type);
+        $item = ContentItem::query()->ofType($contentType)->withTrashed()->findOrFail($id);
+        $filters = $this->listFilters($request);
+        $filters['sel'] = (string) $item->id;
+
+        return view('admin.content.partials.detail', [
+            'contentType' => $contentType,
+            'item' => $item,
+            'backQuery' => $this->backQuery($filters),
         ]);
     }
 
-    public function create(string $type): View
+    /**
+     * @return array{q: string, filter: string, periodo: string, orden: string, page: string, sel: string}
+     */
+    private function listFilters(Request $request): array
+    {
+        $filter = (string) $request->query('filter', 'all');
+        $period = (string) $request->query('periodo', '');
+        $sort = (string) $request->query('orden', 'recientes');
+
+        return [
+            'q' => mb_substr(trim((string) $request->query('q', '')), 0, 100),
+            'filter' => array_key_exists($filter, self::FILTERS) ? $filter : 'all',
+            'periodo' => array_key_exists($period, self::PERIODS) ? $period : '',
+            'orden' => array_key_exists($sort, self::SORTS) ? $sort : 'recientes',
+            'page' => ctype_digit((string) $request->query('page', '')) ? (string) $request->query('page') : '',
+            'sel' => ctype_digit((string) $request->query('sel', '')) ? (string) $request->query('sel') : '',
+        ];
+    }
+
+    /** Consulta (sin valores vacíos ni predeterminados) para volver al listado con los mismos filtros. */
+    private function backQuery(array $filters): string
+    {
+        $defaults = ['filter' => 'all', 'orden' => 'recientes'];
+
+        return http_build_query(array_filter(
+            array_intersect_key($filters, array_flip(self::LIST_PARAMS)),
+            fn ($value, $key) => $value !== '' && ($defaults[$key] ?? null) !== $value,
+            ARRAY_FILTER_USE_BOTH,
+        ));
+    }
+
+    /**
+     * Parámetros seguros del campo oculto "back" de los formularios (solo filtros conocidos).
+     *
+     * @return array<string, string>
+     */
+    private function returnParams(Request $request): array
+    {
+        parse_str((string) $request->input('back', ''), $params);
+
+        return array_filter(
+            array_map(fn ($value) => is_scalar($value) ? mb_substr((string) $value, 0, 100) : '', array_intersect_key($params, array_flip(self::LIST_PARAMS))),
+            fn ($value) => $value !== '',
+        );
+    }
+
+    /** @return array<string, int> */
+    private function filterCounts(ContentType $type): array
+    {
+        $base = fn () => ContentItem::query()->ofType($type);
+
+        return [
+            'all' => $base()->count(),
+            'published' => $base()->where('status', 'published')->count(),
+            'draft' => $base()->where('status', 'draft')->count(),
+            'deleted' => $base()->onlyTrashed()->count(),
+        ];
+    }
+
+    public function create(Request $request, string $type): View
     {
         return view('admin.content.form', [
             'contentType' => $this->contentType($type),
             'item' => new ContentItem(['status' => 'draft']),
             'editing' => false,
+            'back' => (string) $request->query('back', ''),
         ]);
     }
 
@@ -57,10 +185,15 @@ class ContentAdminController extends Controller
 
         $this->logChange($request, 'Creó contenido institucional.', $item, ['type', 'title', 'slug', 'status']);
 
-        return to_route('admin.content.index', ['type' => $type])->with('status', 'Contenido guardado.');
+        $params = $this->returnParams($request);
+        if ($params !== []) {
+            $params['sel'] = (string) $item->id;
+        }
+
+        return to_route('admin.content.index', ['type' => $type] + $params)->with('status', 'Contenido guardado.');
     }
 
-    public function edit(string $type, int $id): View
+    public function edit(Request $request, string $type, int $id): View
     {
         $contentType = $this->contentType($type);
         $item = ContentItem::query()->ofType($contentType)->findOrFail($id);
@@ -69,6 +202,7 @@ class ContentAdminController extends Controller
             'contentType' => $contentType,
             'item' => $item,
             'editing' => true,
+            'back' => (string) $request->query('back', ''),
         ]);
     }
 
@@ -85,7 +219,8 @@ class ContentAdminController extends Controller
 
         $this->logChange($request, 'Actualizó contenido institucional.', $item, ['type', 'title', 'slug', 'status']);
 
-        return to_route('admin.content.index', ['type' => $type])->with('status', 'Cambios guardados.');
+        return to_route('admin.content.index', ['type' => $type, 'sel' => (string) $item->id] + $this->returnParams($request))
+            ->with('status', 'Cambios guardados.');
     }
 
     public function destroy(Request $request, string $type, int $id): RedirectResponse

@@ -1,11 +1,15 @@
 /*
  * Panel administrativo: hoja independiente del portal público (app.css).
- * Orden: Bootstrap → tokens → estructura → navegación → componentes.
+ * Orden: Bootstrap → tokens → estructura → navegación → componentes →
+ * datos (listados y detalle) → retroalimentación y animaciones.
  */
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
+@import "sweetalert2/dist/sweetalert2.min.css";
 
 @import "./admin/theme.css";
 @import "./admin/layout.css";
 @import "./admin/navigation.css";
 @import "./admin/components.css";
+@import "./admin/data.css";
+@import "./admin/feedback.css";

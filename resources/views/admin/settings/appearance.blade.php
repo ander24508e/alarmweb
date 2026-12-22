@@ -26,7 +26,7 @@
             <section class="tab-pane fade {{ $activeAppearanceTab === 'theme' ? 'show active' : '' }}" id="appearance-theme" role="tabpanel" aria-labelledby="appearance-theme-tab" tabindex="0">
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-xl-7">
-                        <form method="POST" action="{{ route('admin.settings.appearance.update') }}" class="admin-card vstack gap-4" data-tabbed-form novalidate>
+                        <form method="POST" action="{{ route('admin.settings.appearance.update') }}" class="admin-card vstack gap-4" data-tabbed-form data-adm-unsaved-guard novalidate>
                             @csrf @method('PUT')
                             <input type="hidden" name="active_tab" value="theme" data-active-tab-input>
                             <div><h2 class="h5 fw-bold">Paleta institucional</h2><p class="text-secondary small">Selecciona los colores del logotipo. Solo se aceptan colores HEX.</p><div class="row g-3">
@@ -48,7 +48,7 @@
                 </div>
             </section>
             <section class="tab-pane fade {{ $activeAppearanceTab === 'sections' ? 'show active' : '' }}" id="appearance-sections" role="tabpanel" aria-labelledby="appearance-sections-tab" tabindex="0">
-                <form method="POST" action="{{ route('admin.settings.sections.update') }}" class="admin-card" data-tabbed-form novalidate>
+                <form method="POST" action="{{ route('admin.settings.sections.update') }}" class="admin-card" data-tabbed-form data-adm-unsaved-guard novalidate>
                     @csrf @method('PUT')
                     <input type="hidden" name="active_tab" value="sections" data-active-tab-input>
                     <div class="admin-panel-heading"><h2 class="h5 fw-bold mb-1">Secciones de la portada</h2><p class="text-secondary mb-0">Activa, oculta y ordena los módulos del inicio.</p></div>

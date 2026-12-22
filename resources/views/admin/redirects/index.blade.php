@@ -2,53 +2,139 @@
 
 @section('title', 'Enlaces cortos y QR')
 
+@php
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    $linkData = fn ($link) => [
+        'id' => $link->id,
+        'slug' => $link->slug,
+        'shortUrl' => route('short-redirect', $link->slug),
+        'destination' => $link->destination,
+        'description' => $link->description ?: '',
+        'active' => (bool) $link->is_active,
+        'qr' => $link->qr_path ? $disk->url($link->qr_path) : '',
+        'edit' => route('admin.redirects.index', ['edit' => $link->id]),
+        'destroy' => route('admin.redirects.destroy', $link),
+        'updated' => $link->updated_at?->timezone('America/Guayaquil')->format('d/m/Y H:i'),
+    ];
+    $current = ! $showForm && $selected ? $linkData($selected) : null;
+    $hasFilters = $search !== '' || $state !== '';
+@endphp
+
+@section('toolbar')
+    <form class="adm-filters" method="GET" action="{{ route('admin.redirects.index') }}" role="search" aria-label="Filtrar enlaces" data-adm-autosubmit>
+        <x-admin.search-field :value="$search" placeholder="Buscar por nombre, destino o descripción…" label="Buscar enlaces" />
+        <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\RedirectAdminController::STATES" :selected="$state" />
+        <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
+        <div class="adm-toolbar-actions">
+            <a class="btn btn-light" href="{{ route('admin.redirects.index', ['nuevo' => 1]) }}" data-shortcut="create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo enlace <kbd class="adm-kbd-inline">N</kbd></a>
+        </div>
+    </form>
+@endsection
+
 @section('content')
-    @php
-        $activeRedirectTab = session('active_redirect_tab') ?? old('active_tab');
-        if (! in_array($activeRedirectTab, ['form', 'links'], true)) {
-            $activeRedirectTab = $editing->exists || $errors->any() || request('tab') !== 'links' ? 'form' : 'links';
-        }
-    @endphp
-    <div class="mb-4"><p class="eyebrow mb-2">Difusión</p><h1 class="h2 fw-bold mb-1">Enlaces cortos y QR</h1><p class="text-secondary mb-0">Crea rutas fáciles de compartir y adjunta códigos QR institucionales en PNG.</p></div>
-    <div class="admin-tab-layout" data-tab-layout data-tab-query="tab">
-        <div class="admin-tabbar-wrap">
-            <div class="nav nav-pills admin-tabbar" role="tablist" aria-label="Administración de enlaces cortos">
-                <button class="nav-link {{ $activeRedirectTab === 'form' ? 'active' : '' }}" id="redirect-form-tab" data-bs-toggle="tab" data-bs-target="#redirect-form" data-tab-key="form" type="button" role="tab" aria-controls="redirect-form" aria-selected="{{ $activeRedirectTab === 'form' ? 'true' : 'false' }}"><span class="admin-tab-number">1</span> {{ $editing->exists ? 'Editar enlace' : 'Crear enlace' }}</button>
-                <button class="nav-link {{ $activeRedirectTab === 'links' ? 'active' : '' }}" id="redirect-list-tab" data-bs-toggle="tab" data-bs-target="#redirect-list" data-tab-key="links" type="button" role="tab" aria-controls="redirect-list" aria-selected="{{ $activeRedirectTab === 'links' ? 'true' : 'false' }}"><span class="admin-tab-number">2</span> Enlaces existentes <span class="admin-tab-count">{{ $items->total() }}</span></button>
+    <x-admin.page-header eyebrow="Difusión" title="Enlaces cortos y QR" :count="$total" description="Crea rutas fáciles de compartir y genera su código QR para afiches, volantes y redes sociales." />
+
+    <div class="adm-split" data-adm-links>
+        <section class="adm-split-main" aria-label="Enlaces registrados">
+            <div class="adm-list">
+                @if ($items->isNotEmpty())
+                    <div class="adm-list-head"><span class="adm-list-summary" role="status">{{ $items->firstItem() }}–{{ $items->lastItem() }} de {{ $items->total() }} {{ $items->total() === 1 ? 'enlace' : 'enlaces' }}</span></div>
+                    <div class="adm-table-wrap">
+                        <table class="table adm-table align-middle">
+                            <thead><tr><th scope="col">Ruta pública</th><th scope="col">Destino</th><th scope="col">Estado</th></tr></thead>
+                            <tbody>
+                                @foreach ($items as $item)
+                                    @php($isSelected = ! $showForm && $selected && $selected->id === $item->id || ($editing->exists && $editing->id === $item->id))
+                                    <tr @class(['adm-row', 'is-selected' => $isSelected]) data-adm-link='@json($linkData($item))' data-edit-url="{{ route('admin.redirects.index', ['edit' => $item->id]) }}" @if ($isSelected) aria-current="true" @endif>
+                                        <td class="adm-row-main">
+                                            <a class="adm-row-link" href="{{ request()->fullUrlWithQuery(['sel' => $item->id, 'edit' => null, 'nuevo' => null]) }}">/r/{{ $item->slug }}</a>
+                                            @if ($item->description)<span class="adm-row-sub">{{ $item->description }}</span>@endif
+                                        </td>
+                                        <td><span class="adm-row-sub adm-row-dest">{{ $item->destination }}</span></td>
+                                        <td><x-admin.status-badge :status="$item->is_active ? 'active' : 'paused'" :label="$item->is_active ? 'Activo' : 'Pausado'" /></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($items->hasPages())<div class="adm-list-foot">{{ $items->onEachSide(1)->links() }}</div>@endif
+                @elseif ($hasFilters)
+                    <x-admin.empty-state icon="bi-search" title="Sin resultados">No hay enlaces que coincidan con la búsqueda.
+                        <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.redirects.index') }}">Limpiar filtros</a></x-slot:actions>
+                    </x-admin.empty-state>
+                @else
+                    <x-admin.empty-state icon="bi-link-45deg" title="No hay enlaces cortos todavía.">Crea el primero con el formulario.</x-admin.empty-state>
+                @endif
             </div>
-        </div>
-        <div class="tab-content admin-tab-content">
-            <section class="tab-pane fade {{ $activeRedirectTab === 'form' ? 'show active' : '' }}" id="redirect-form" role="tabpanel" aria-labelledby="redirect-form-tab" tabindex="0">
-                <div class="admin-card">
-                    <div class="admin-panel-heading"><h2 class="h5 fw-bold mb-1">{{ $editing->exists ? 'Editar enlace corto' : 'Nuevo enlace corto' }}</h2><p class="text-secondary mb-0">Configura la ruta pública, su destino y el QR opcional.</p></div>
-                    <form method="POST" action="{{ $editing->exists ? route('admin.redirects.update', $editing) : route('admin.redirects.store') }}" enctype="multipart/form-data" class="row g-3" data-tabbed-form novalidate>
+        </section>
+
+        <x-admin.detail-panel id="linkDetail" :title="$showForm ? ($editing->exists ? 'Editar enlace' : 'Nuevo enlace') : 'Detalle del enlace'" :class="$showForm ? 'show' : ''">
+            @if ($showForm)
+                <article class="adm-detail-card">
+                    <header class="adm-detail-head">
+                        <p class="eyebrow mb-1">{{ $editing->exists ? 'Editar enlace' : 'Nuevo enlace' }}</p>
+                        <h2 class="adm-detail-title">{{ $editing->exists ? 'Editar enlace corto' : 'Nuevo enlace corto' }}</h2>
+                    </header>
+                    @if ($errors->any())<div class="alert alert-danger mb-0" role="alert">{{ $errors->first() }}</div>@endif
+                    <form method="POST" action="{{ $editing->exists ? route('admin.redirects.update', $editing) : route('admin.redirects.store') }}" enctype="multipart/form-data" class="adm-detail-section vstack gap-3" data-adm-unsaved-guard data-adm-link-form novalidate>
                         @csrf @if ($editing->exists) @method('PUT') @endif
-                        <input type="hidden" name="active_tab" value="form" data-active-tab-input>
-                        @if ($errors->any())<div class="col-12"><div class="alert alert-danger" role="alert">{{ $errors->first() }}</div></div>@endif
-                        <div class="col-md-4"><label class="form-label" for="slug">Nombre corto</label><input class="form-control" id="slug" name="slug" value="{{ old('slug', $editing->slug) }}" pattern="[A-Za-z0-9_-]+" maxlength="100" required><div class="form-text">La ruta pública será /r/este-nombre.</div></div>
-                        <div class="col-md-8"><label class="form-label" for="destination">Destino relativo o HTTPS</label><input class="form-control" id="destination" name="destination" value="{{ old('destination', $editing->destination) }}" maxlength="2048" required placeholder="/capacitaciones o https://sitio.gob.ec"><div class="form-text">No se aceptan destinos HTTP, rutas administrativas o enlaces recursivos.</div></div>
-                        <div class="col-md-6"><label class="form-label" for="description">Descripción para administración</label><input class="form-control" id="description" name="description" value="{{ old('description', $editing->description) }}" maxlength="180"></div>
-                        <div class="col-md-6"><label class="form-label" for="qr_file">Código QR PNG (opcional)</label><input class="form-control" id="qr_file" name="qr_file" type="file" accept="image/png"><div class="form-text">Hasta 2 MB. El QR debe apuntar a la ruta corta que aparece en la tabla.</div></div>
-                        @if ($editing->qr_path)<div class="col-12"><img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($editing->qr_path) }}" alt="Código QR para {{ $editing->slug }}" width="120" height="120"><p class="small text-secondary mt-1 mb-0">QR cargado. Sube otro archivo PNG para reemplazarlo.</p></div>@endif
-                        <div class="col-12"><input type="hidden" name="is_active" value="0"><div class="form-check form-switch"><input class="form-check-input" id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', $editing->is_active))><label class="form-check-label" for="is_active">Enlace activo</label></div></div>
-                        <div class="col-12 admin-form-actions d-flex flex-wrap justify-content-end gap-2"><button class="btn btn-institutional" type="submit">{{ $editing->exists ? 'Guardar cambios' : 'Crear enlace' }}</button>@if ($editing->exists)<a class="btn btn-outline-secondary" href="{{ route('admin.redirects.index') }}">Cancelar edición</a>@endif</div>
+                        <input type="hidden" name="active_tab" value="form">
+                        <div>
+                            <label class="form-label" for="slug">Nombre corto <span class="text-danger" aria-hidden="true">*</span></label>
+                            <div class="input-group"><span class="input-group-text">/r/</span><input class="form-control" id="slug" name="slug" value="{{ old('slug', $editing->slug) }}" pattern="[A-Za-z0-9_-]+" maxlength="100" required data-adm-link-slug></div>
+                            <div class="form-text">Ruta pública: <code data-adm-link-preview>{{ url('/r/'.(old('slug', $editing->slug) ?: 'este-nombre')) }}</code></div>
+                        </div>
+                        <div><label class="form-label" for="destination">Destino relativo o HTTPS <span class="text-danger" aria-hidden="true">*</span></label><input class="form-control" id="destination" name="destination" value="{{ old('destination', $editing->destination) }}" maxlength="2048" required placeholder="/capacitaciones o https://sitio.gob.ec"><div class="form-text">No se aceptan destinos HTTP, rutas administrativas ni enlaces recursivos.</div></div>
+                        <div><label class="form-label" for="description">Descripción para administración</label><input class="form-control" id="description" name="description" value="{{ old('description', $editing->description) }}" maxlength="180"></div>
+                        <div><label class="form-label" for="qr_file">Código QR propio en PNG (opcional)</label><input class="form-control" id="qr_file" name="qr_file" type="file" accept="image/png"><div class="form-text">Si no subes uno, el panel genera el QR automáticamente.</div></div>
+                        @if ($editing->qr_path)<img class="adm-qr-uploaded" src="{{ $disk->url($editing->qr_path) }}" alt="Código QR cargado para {{ $editing->slug }}" width="120" height="120">@endif
+                        <div><input type="hidden" name="is_active" value="0"><div class="form-check form-switch"><input class="form-check-input" id="is_active" name="is_active" type="checkbox" value="1" @checked(old('is_active', $editing->is_active))><label class="form-check-label" for="is_active">Enlace activo</label></div></div>
+                        <x-admin.form-actions class="mt-0">
+                            <a class="btn btn-outline-secondary" href="{{ route('admin.redirects.index', $editing->exists ? ['sel' => $editing->id] : []) }}">Cancelar</a>
+                            <button class="btn btn-institutional" type="submit">{{ $editing->exists ? 'Guardar cambios' : 'Crear enlace' }}</button>
+                        </x-admin.form-actions>
                     </form>
-                </div>
-            </section>
-            <section class="tab-pane fade {{ $activeRedirectTab === 'links' ? 'show active' : '' }}" id="redirect-list" role="tabpanel" aria-labelledby="redirect-list-tab" tabindex="0">
-                <section class="admin-card">
-                    <div class="admin-panel-heading"><h2 class="h5 fw-bold mb-1">Enlaces existentes</h2><p class="text-secondary mb-0">{{ $items->total() }} {{ $items->total() === 1 ? 'enlace registrado' : 'enlaces registrados' }}</p></div>
-                    @if ($items->isNotEmpty())
-                        <div class="table-responsive"><table class="table align-middle"><thead><tr><th scope="col">Ruta pública</th><th scope="col">Destino</th><th scope="col">QR</th><th scope="col">Estado</th><th scope="col" class="text-end">Acciones</th></tr></thead><tbody>
-                            @foreach ($items as $item)
-                                <tr><th scope="row"><a href="{{ route('short-redirect', $item->slug) }}" target="_blank" rel="noopener noreferrer">{{ route('short-redirect', $item->slug) }}</a><span class="d-block small text-secondary">{{ $item->description }}</span></th><td class="text-break">{{ $item->destination }}</td><td>@if ($item->qr_path)<a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->qr_path) }}" target="_blank" rel="noopener noreferrer">Ver QR</a>@else<span class="text-secondary">Sin QR</span>@endif</td><td><span class="badge text-bg-{{ $item->is_active ? 'success' : 'secondary' }}">{{ $item->is_active ? 'Activo' : 'Pausado' }}</span></td><td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.redirects.index', ['edit' => $item->id, 'tab' => 'form']) }}">Editar</a><form method="POST" action="{{ route('admin.redirects.destroy', $item) }}" class="d-inline" onsubmit="return confirm('¿Eliminar este enlace?')">@csrf @method('DELETE')<input type="hidden" name="active_tab" value="links"><button class="btn btn-sm btn-outline-danger">Eliminar</button></form></td></tr>
-                            @endforeach
-                        </tbody></table></div><div>{{ $items->links() }}</div>
-                    @else
-                        <div class="empty-content"><i class="bi bi-link-45deg" aria-hidden="true"></i><p>No hay enlaces cortos todavía.</p><button class="btn btn-outline-primary" type="button" data-bs-toggle="tab" data-bs-target="#redirect-form">Crear el primero</button></div>
-                    @endif
-                </section>
-            </section>
-        </div>
+                </article>
+            @elseif ($current)
+                <article class="adm-detail-card" data-adm-link-panel>
+                    <header class="adm-detail-head">
+                        <p class="eyebrow mb-1">Enlace corto</p>
+                        <h2 class="adm-detail-title" data-field="slug">/r/{{ $current['slug'] }}</h2>
+                        <span data-field="status"><x-admin.status-badge :status="$current['active'] ? 'active' : 'paused'" :label="$current['active'] ? 'Activo' : 'Pausado'" /></span>
+                    </header>
+                    <section class="adm-detail-section adm-qr">
+                        <div class="adm-qr-code"><canvas width="220" height="220" data-adm-qr aria-label="Código QR del enlace" role="img"></canvas></div>
+                        <div class="adm-qr-info">
+                            <p class="mb-2 small text-secondary">El QR dirige a la ruta corta, así puedes cambiar el destino sin reimprimir.</p>
+                            <div class="adm-copy-row mb-2"><code data-field="short">{{ $current['shortUrl'] }}</code></div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button class="btn btn-institutional btn-sm" type="button" data-adm-copy data-adm-copy-value="{{ $current['shortUrl'] }}" data-field="copy"><i class="bi bi-clipboard" aria-hidden="true"></i> Copiar enlace</button>
+                                <button class="btn btn-outline-secondary btn-sm" type="button" data-adm-qr-download><i class="bi bi-download" aria-hidden="true"></i> Descargar QR</button>
+                                <a class="btn btn-outline-secondary btn-sm" href="{{ $current['qr'] }}" target="_blank" rel="noopener noreferrer" data-field="qr-uploaded" @unless ($current['qr']) hidden @endunless><i class="bi bi-image" aria-hidden="true"></i> QR cargado</a>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="adm-detail-section">
+                        <h3>Datos</h3>
+                        <dl class="adm-dl">
+                            <div class="is-wide"><dt>Destino</dt><dd data-field="destination">{{ $current['destination'] }}</dd></div>
+                            <div class="is-wide"><dt>Descripción</dt><dd data-field="description">{{ $current['description'] ?: '—' }}</dd></div>
+                            <div><dt>Actualizado</dt><dd data-field="updated">{{ $current['updated'] }}</dd></div>
+                        </dl>
+                    </section>
+                    <footer class="adm-detail-actions">
+                        <a class="btn btn-institutional" href="{{ $current['edit'] }}" data-field="edit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
+                        <a class="btn btn-outline-secondary" href="{{ $current['shortUrl'] }}" target="_blank" rel="noopener noreferrer" data-field="open"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Probar enlace</a>
+                        <form method="POST" action="{{ $current['destroy'] }}" class="ms-auto" data-field="destroy-form" data-confirm="El enlace dejará de funcionar y los QR impresos que apunten a él mostrarán un error." data-confirm-title="¿Eliminar este enlace?" data-confirm-button="Eliminar enlace">
+                            @csrf @method('DELETE')
+                            <input type="hidden" name="active_tab" value="links">
+                            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar</button>
+                        </form>
+                    </footer>
+                </article>
+            @else
+                <x-admin.empty-state icon="bi-cursor" title="Sin selección">Selecciona un enlace para ver su QR.</x-admin.empty-state>
+            @endif
+        </x-admin.detail-panel>
     </div>
 @endsection

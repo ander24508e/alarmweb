@@ -33,6 +33,7 @@ Route::prefix('admin')->group(function (): void {
         Route::get('/contenido/{type}', [ContentAdminController::class, 'index'])->name('admin.content.index');
         Route::get('/contenido/{type}/crear', [ContentAdminController::class, 'create'])->name('admin.content.create');
         Route::post('/contenido/{type}', [ContentAdminController::class, 'store'])->name('admin.content.store');
+        Route::get('/contenido/{type}/{id}/detalle', [ContentAdminController::class, 'show'])->whereNumber('id')->name('admin.content.show');
         Route::get('/contenido/{type}/{id}/editar', [ContentAdminController::class, 'edit'])->whereNumber('id')->name('admin.content.edit');
         Route::put('/contenido/{type}/{id}', [ContentAdminController::class, 'update'])->whereNumber('id')->name('admin.content.update');
         Route::delete('/contenido/{type}/{id}', [ContentAdminController::class, 'destroy'])->whereNumber('id')->name('admin.content.destroy');

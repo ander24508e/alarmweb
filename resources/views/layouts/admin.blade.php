@@ -12,7 +12,7 @@
     <script>try { if (localStorage.getItem('adm.sidebar') === 'expanded') document.documentElement.classList.add('adm-sidebar-expanded'); } catch (e) {}</script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body class="adm-body">
+<body class="adm-body" @if ($errors->any()) data-adm-errors='@json($errors->keys())' @endif>
     <a class="adm-skip-link" href="#admin-main">Saltar al contenido</a>
 
     @include('admin.partials.header')
@@ -30,12 +30,23 @@
             @endif
 
             <main class="adm-main" id="admin-main" tabindex="-1">
-                @if (session('status'))
-                    <div class="alert alert-success adm-alert" role="status"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ session('status') }}</div>
-                @endif
                 @yield('content')
             </main>
         </div>
     </div>
+
+    {{-- Notificaciones flotantes: visibles también sin JavaScript. --}}
+    <div class="adm-toasts" aria-live="polite" aria-atomic="false" data-adm-toasts>
+        @if (session('status'))
+            <div class="toast adm-toast show" role="status" data-bs-delay="5000">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <span>{{ session('status') }}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar aviso"></button>
+            </div>
+        @endif
+    </div>
+
+    @include('admin.partials.command-palette')
+    @include('admin.partials.shortcuts-help')
 </body>
 </html>

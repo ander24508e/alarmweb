@@ -10,6 +10,12 @@
         <span class="adm-brand-sub">Administración</span>
     </a>
 
+    <button class="adm-header-search" type="button" data-bs-toggle="modal" data-bs-target="#admCommandPalette" aria-label="Buscar sección o acción (Ctrl + K)">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <span>Ir a… noticias, capacitaciones, QR</span>
+        <kbd aria-hidden="true">Ctrl K</kbd>
+    </button>
+
     <div class="adm-header-actions">
         <a class="adm-header-link" href="{{ route('home') }}" target="_blank" rel="noopener noreferrer">
             <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>

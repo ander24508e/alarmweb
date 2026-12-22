@@ -21,6 +21,7 @@
         "filepond": "^5.0.7",
         "glightbox": "^3.3.1",
         "leaflet": "^1.9.4",
+        "qrcode": "^1.5.4",
         "quill": "^2.0.3",
         "sortablejs": "^1.15.7",
         "sweetalert2": "^11.26.28",

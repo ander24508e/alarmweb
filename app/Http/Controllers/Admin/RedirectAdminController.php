@@ -12,15 +12,44 @@ use Illuminate\View\View;
 
 class RedirectAdminController extends Controller
 {
+    public const STATES = ['' => 'Todos', 'activos' => 'Activos', 'pausados' => 'Pausados'];
+
     public function index(Request $request): View
     {
         $editing = $request->integer('edit')
             ? Redirect::query()->findOrFail($request->integer('edit'))
             : new Redirect(['is_active' => true]);
 
+        $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
+        $state = array_key_exists((string) $request->query('estado'), self::STATES) ? (string) $request->query('estado') : '';
+
+        $query = Redirect::query()->latest('id');
+
+        if ($search !== '') {
+            $term = '%'.addcslashes($search, '%_\\').'%';
+            $query->where(fn ($q) => $q->where('slug', 'like', $term)
+                ->orWhere('destination', 'like', $term)
+                ->orWhere('description', 'like', $term));
+        }
+
+        match ($state) {
+            'activos' => $query->where('is_active', true),
+            'pausados' => $query->where('is_active', false),
+            default => null,
+        };
+
+        $items = $query->paginate(15)->withQueryString();
+        $selected = $request->integer('sel') ? Redirect::query()->find($request->integer('sel')) : null;
+
         return view('admin.redirects.index', [
-            'items' => Redirect::query()->latest()->paginate(15)->withQueryString(),
+            'items' => $items,
             'editing' => $editing,
+            'selected' => $editing->exists ? $editing : ($selected ?? $items->first()),
+            // El formulario se muestra al crear, al editar o si hubo errores de validación.
+            'showForm' => $editing->exists || $request->boolean('nuevo') || session()->has('errors') || Redirect::query()->doesntExist(),
+            'search' => $search,
+            'state' => $state,
+            'total' => Redirect::query()->count(),
         ]);
     }
 
@@ -57,7 +86,7 @@ class RedirectAdminController extends Controller
         $redirect->save();
         $this->logChange($request, 'Actualizó un enlace corto.', $redirect);
 
-        return to_route('admin.redirects.index')->with('status', 'Enlace corto actualizado.')
+        return to_route('admin.redirects.index', ['sel' => $redirect->id])->with('status', 'Enlace corto actualizado.')
             ->with('active_redirect_tab', 'form');
     }
 

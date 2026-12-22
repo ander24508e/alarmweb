@@ -5,7 +5,7 @@
             @foreach ($adminNav['modules'] as $module)
                 @continue(! $module['sidebar'])
                 <li>
-                    <a class="adm-sidebar-link {{ $module['active'] ? 'active' : '' }}" href="{{ $module['url'] }}" data-label="{{ $module['label'] }}" @if ($module['active']) aria-current="page" @endif>
+                    <a class="adm-sidebar-link {{ $module['active'] ? 'active' : '' }}" href="{{ $module['url'] }}" data-label="{{ $module['label'] }}{{ $module['shortcut'] ? ' · G '.strtoupper($module['shortcut']) : '' }}" @if ($module['shortcut']) data-adm-module-key="{{ $module['shortcut'] }}" aria-keyshortcuts="G {{ strtoupper($module['shortcut']) }}" @endif @if ($module['active']) aria-current="page" @endif>
                         <i class="bi {{ $module['icon'] }}" aria-hidden="true"></i>
                         <span class="adm-sidebar-text">{{ $module['label'] }}</span>
                     </a>

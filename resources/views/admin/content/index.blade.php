@@ -2,38 +2,48 @@
 
 @section('title', $contentType->label())
 
+@php
+    $singular = mb_strtolower($contentType->singularLabel());
+    $filterOptions = collect(\App\Http\Controllers\Admin\ContentAdminController::FILTERS)
+        ->map(fn ($label, $key) => $label.' ('.($counts[$key] ?? 0).')')->all();
+    $sortOptions = collect(\App\Http\Controllers\Admin\ContentAdminController::SORTS)->map(fn ($sort) => $sort[0])->all();
+    $createUrl = route('admin.content.create', ['type' => $contentType->value]).($listQuery !== '' ? '?back='.urlencode($listQuery) : '');
+@endphp
+
+@section('toolbar')
+    <form class="adm-filters" method="GET" action="{{ route('admin.content.index', ['type' => $contentType->value]) }}" role="search" aria-label="Filtrar {{ mb_strtolower($contentType->label()) }}" data-adm-filters data-adm-list-target="#contentList">
+        <x-admin.search-field :value="$filters['q']" placeholder="Buscar por título, dirección o categoría…" label="Buscar {{ mb_strtolower($contentType->label()) }}" />
+        <x-admin.toolbar-select name="filter" label="Estado" :options="$filterOptions" :selected="$filters['filter']" />
+        <x-admin.toolbar-select name="periodo" label="Modificación" :options="\App\Http\Controllers\Admin\ContentAdminController::PERIODS" :selected="$filters['periodo']" />
+        <x-admin.toolbar-select name="orden" label="Orden" :options="$sortOptions" :selected="$filters['orden']" />
+        <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
+        <div class="adm-toolbar-actions">
+            @if ($singleOffering)
+                <a class="btn btn-light" href="{{ route('admin.content.edit', ['type' => $contentType->value, 'id' => $singleOffering->id]) }}" data-shortcut="create"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar ficha del programa</a>
+            @else
+                <a class="btn btn-light" href="{{ $createUrl }}" data-shortcut="create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Crear {{ $singular }} <kbd class="adm-kbd-inline">N</kbd></a>
+            @endif
+        </div>
+    </form>
+@endsection
+
 @section('content')
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
-        <div><p class="eyebrow mb-2">Administración de contenido</p><h1 class="h2 fw-bold mb-1">{{ $contentType->label() }}</h1><p class="text-secondary mb-0">Guarda borradores y publica solo información validada.</p></div>
-        <a class="btn btn-institutional" href="{{ route('admin.content.create', ['type' => $contentType->value]) }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Crear {{ strtolower($contentType->singularLabel()) }}</a>
-    </div>
-    <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Filtrar contenido">
-        @foreach (['all' => 'Activos', 'published' => 'Publicados', 'draft' => 'Borradores', 'deleted' => 'Papelera'] as $key => $label)
-            <a class="btn btn-sm {{ $filter === $key ? 'btn-institutional' : 'btn-outline-secondary' }}" href="{{ route('admin.content.index', ['type' => $contentType->value, 'filter' => $key]) }}">{{ $label }}</a>
-        @endforeach
-    </div>
-    <div class="admin-card">
-        @if ($items->isNotEmpty())
-            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th scope="col">Título</th><th scope="col">Estado</th><th scope="col">Actualizado</th><th scope="col" class="text-end">Acciones</th></tr></thead><tbody>
-                @foreach ($items as $item)
-                    <tr>
-                        <th scope="row"><span class="fw-semibold">{{ $item->title }}</span><span class="d-block small text-secondary">/{{ $item->slug }}</span></th>
-                        <td>@if ($item->trashed())<span class="badge text-bg-danger">En papelera</span>@else<span class="badge text-bg-{{ $item->status === 'published' ? 'success' : 'secondary' }}">{{ $contentType->statuses()[$item->status] ?? $item->status }}</span>@endif @if ($item->is_demo)<span class="badge text-bg-warning">Demo</span>@endif</td>
-                        <td class="small text-secondary">{{ $item->updated_at->timezone('America/Guayaquil')->format('d/m/Y H:i') }}</td>
-                        <td class="text-end text-nowrap">
-                            @if ($item->trashed())
-                                <form method="POST" action="{{ route('admin.content.restore', ['type' => $contentType->value, 'id' => $item->id]) }}" class="d-inline">@csrf @method('PUT')<button class="btn btn-sm btn-outline-success">Restaurar</button></form>
-                            @else
-                                <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.content.edit', ['type' => $contentType->value, 'id' => $item->id]) }}">Editar</a>
-                                <form method="POST" action="{{ route('admin.content.destroy', ['type' => $contentType->value, 'id' => $item->id]) }}" class="d-inline" onsubmit="return confirm('¿Enviar este elemento a la papelera?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Eliminar</button></form>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody></table></div>
-            <div class="mt-3">{{ $items->links() }}</div>
-        @else
-            <div class="empty-content"><i class="bi bi-inbox" aria-hidden="true"></i><p>No hay contenido en esta vista.</p><a href="{{ route('admin.content.create', ['type' => $contentType->value]) }}">Crear el primer elemento</a></div>
-        @endif
+    <x-admin.page-header eyebrow="Administración de contenido" :title="$contentType->label()" :count="$counts['all']" description="Guarda borradores y publica solo información validada. Selecciona un registro para ver su detalle." />
+
+    @if ($singleOffering)
+        <div class="alert alert-info adm-alert"><i class="bi bi-info-circle" aria-hidden="true"></i> El portal ofrece un solo programa de alarmas comunitarias. Usa <strong>Editar ficha del programa</strong> para actualizarlo.</div>
+    @endif
+
+    <div class="adm-split" data-adm-split="content">
+        <section class="adm-split-main" id="contentList" aria-label="Listado de {{ mb_strtolower($contentType->label()) }}">
+            @include('admin.content.partials.list')
+        </section>
+        <x-admin.detail-panel id="contentDetail" :title="'Detalle de '.$singular">
+            @if ($selected)
+                @include('admin.content.partials.detail', ['item' => $selected])
+            @else
+                <x-admin.empty-state icon="bi-cursor" title="Sin selección">Selecciona un registro del listado para ver su información.</x-admin.empty-state>
+            @endif
+        </x-admin.detail-panel>
     </div>
 @endsection
