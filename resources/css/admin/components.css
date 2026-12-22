@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Componentes del panel: tipografía, tarjetas, botones, formularios, tablas,
+   pestañas y vistas existentes (contenido, multimedia, configuración).
+   ========================================================================== */
+
+/* ---- Tipografía --------------------------------------------------------- */
+
+.adm-main h1, .adm-main .h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; }
+.adm-main h2.h5, .adm-main .h5 { font-size: 1rem; font-weight: 700; }
+.adm-main .display-6 { font-size: 1.75rem; font-weight: 700; }
+.adm-main .small, .adm-main small { font-size: .8125rem; }
+
+.eyebrow {
+    margin-bottom: .35rem;
+    color: var(--adm-primary);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.adm-main > .mb-4, .adm-main .mb-4 { margin-bottom: var(--adm-gap) !important; }
+
+/* ---- Tarjetas ----------------------------------------------------------- */
+
+.admin-card {
+    padding: 1.25rem;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
+    background: var(--adm-surface);
+    box-shadow: var(--adm-shadow-sm);
+    transition: border-color var(--adm-fast), box-shadow var(--adm-fast);
+}
+a.admin-card { color: var(--adm-ink); }
+a.admin-card:hover { border-color: rgba(var(--adm-primary-rgb), .45); box-shadow: var(--adm-shadow); }
+.admin-panel-heading { margin-bottom: 1rem; }
+.admin-panel-heading p { font-size: .8125rem; }
+
+/* ---- Botones ------------------------------------------------------------ */
+
+.adm-body .btn {
+    --bs-btn-font-size: .8125rem;
+    --bs-btn-font-weight: 600;
+    --bs-btn-padding-x: .9rem;
+    --bs-btn-padding-y: .45rem;
+    --bs-btn-border-radius: var(--adm-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: var(--adm-control-h);
+    transition: color var(--adm-fast), background-color var(--adm-fast), border-color var(--adm-fast), box-shadow var(--adm-fast);
+}
+.adm-body .btn-sm { --bs-btn-font-size: .75rem; --bs-btn-padding-x: .65rem; --bs-btn-padding-y: .25rem; min-height: 30px; }
+.adm-body .btn-link { min-height: 0; }
+
+.adm-body .btn-institutional,
+.adm-body .btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--adm-primary);
+    --bs-btn-border-color: var(--adm-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--adm-primary-hover);
+    --bs-btn-hover-border-color: var(--adm-primary-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--adm-primary-hover);
+    --bs-btn-active-border-color: var(--adm-primary-hover);
+    --bs-btn-disabled-bg: var(--adm-primary);
+    --bs-btn-disabled-border-color: var(--adm-primary);
+    --bs-btn-focus-shadow-rgb: var(--adm-primary-rgb);
+}
+.adm-body .btn-outline-primary {
+    --bs-btn-color: var(--adm-primary);
+    --bs-btn-border-color: rgba(var(--adm-primary-rgb), .4);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--adm-primary);
+    --bs-btn-hover-border-color: var(--adm-primary);
+    --bs-btn-active-bg: var(--adm-primary-hover);
+    --bs-btn-active-border-color: var(--adm-primary-hover);
+    --bs-btn-focus-shadow-rgb: var(--adm-primary-rgb);
+}
+.adm-body .btn-outline-secondary {
+    --bs-btn-color: var(--adm-ink);
+    --bs-btn-bg: var(--adm-surface);
+    --bs-btn-border-color: var(--adm-border-strong);
+    --bs-btn-hover-color: var(--adm-ink);
+    --bs-btn-hover-bg: var(--adm-bg);
+    --bs-btn-hover-border-color: var(--adm-border-strong);
+    --bs-btn-active-color: var(--adm-ink);
+    --bs-btn-active-bg: var(--adm-panel);
+    --bs-btn-active-border-color: var(--adm-border-strong);
+}
+.adm-body .btn-outline-danger { --bs-btn-color: var(--adm-danger); --bs-btn-border-color: rgba(212, 33, 58, .4); --bs-btn-hover-bg: var(--adm-danger); --bs-btn-hover-border-color: var(--adm-danger); }
+.adm-body .btn-outline-success { --bs-btn-color: var(--adm-success); --bs-btn-border-color: rgba(10, 143, 74, .4); --bs-btn-hover-bg: var(--adm-success); --bs-btn-hover-border-color: var(--adm-success); }
+
+/* ---- Formularios -------------------------------------------------------- */
+
+.adm-body .form-label { margin-bottom: .3rem; color: var(--adm-ink); font-size: .8125rem; font-weight: 600; }
+.adm-body .form-text { color: var(--adm-muted); font-size: .75rem; }
+
+.adm-body .form-control,
+.adm-body .form-select {
+    min-height: var(--adm-control-h);
+    padding-top: .4rem;
+    padding-bottom: .4rem;
+    border-color: var(--adm-border-strong);
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-ink);
+    font-size: .875rem;
+    transition: border-color var(--adm-fast), box-shadow var(--adm-fast);
+}
+.adm-body textarea.form-control { min-height: 5rem; }
+.adm-body .form-control-sm { min-height: 32px; font-size: .8125rem; }
+.adm-body .form-control-color { width: 3rem; padding: .25rem; }
+.adm-body .form-control:hover, .adm-body .form-select:hover { border-color: #A9B5C9; }
+.adm-body .form-control:focus,
+.adm-body .form-select:focus {
+    border-color: var(--adm-primary);
+    box-shadow: 0 0 0 3px rgba(var(--adm-primary-rgb), .15);
+}
+.adm-body .form-control[readonly], .adm-body .form-control.bg-light { background: var(--adm-bg) !important; }
+.adm-body .form-check-input:checked { border-color: var(--adm-primary); background-color: var(--adm-primary); }
+.adm-body .form-check-input:focus { border-color: var(--adm-primary); box-shadow: 0 0 0 3px rgba(var(--adm-primary-rgb), .15); }
+
+.admin-form-actions {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    padding: .75rem 0;
+    margin-top: 1rem;
+    border-top: 1px solid var(--adm-border);
+    background: color-mix(in srgb, var(--adm-surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+}
+.admin-form-actions .btn { min-width: 8.5rem; }
+
+/* ---- Tablas ------------------------------------------------------------- */
+
+.adm-main .table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: var(--adm-bg);
+    --bs-table-border-color: var(--adm-border);
+    margin-bottom: 0;
+    font-size: .875rem;
+}
+.adm-main .table > thead th {
+    padding: .55rem .75rem;
+    border-bottom-color: var(--adm-border);
+    color: var(--adm-muted);
+    background: var(--adm-bg);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.adm-main .table > thead th:first-child { border-top-left-radius: var(--adm-radius-sm); }
+.adm-main .table > thead th:last-child { border-top-right-radius: var(--adm-radius-sm); }
+.adm-main .table > tbody > tr > * { padding: .65rem .75rem; }
+.adm-main .table > tbody > tr { transition: background-color var(--adm-fast); }
+.adm-main .table > tbody > tr:hover > * { background: var(--adm-bg); }
+.adm-main .table > tbody > tr:last-child > * { border-bottom: 0; }
+
+/* ---- Listas ------------------------------------------------------------- */
+
+.adm-main .list-group { --bs-list-group-bg: transparent; --bs-list-group-border-color: var(--adm-border); --bs-list-group-action-hover-bg: var(--adm-bg); }
+.adm-main a.list-group-item { color: var(--adm-ink); transition: background-color var(--adm-fast); }
+.adm-main a.list-group-item:hover { background: var(--adm-bg); }
+
+/* ---- Insignias y alertas ------------------------------------------------ */
+
+.adm-body .badge { padding: .3em .6em; border-radius: 6px; font-size: .6875rem; font-weight: 700; letter-spacing: .01em; }
+.adm-body .badge.rounded-pill { border-radius: 999px; }
+.adm-body .alert { padding: .7rem 1rem; border-radius: var(--adm-radius-sm); font-size: .8125rem; }
+
+/* ---- Paginación --------------------------------------------------------- */
+
+.adm-main .pagination { --bs-pagination-font-size: .8125rem; --bs-pagination-color: var(--adm-ink); --bs-pagination-border-color: var(--adm-border); --bs-pagination-hover-bg: var(--adm-bg); --bs-pagination-active-bg: var(--adm-primary); --bs-pagination-active-border-color: var(--adm-primary); --bs-pagination-focus-box-shadow: 0 0 0 3px rgba(var(--adm-primary-rgb), .15); margin-bottom: 0; }
+
+/* ---- Pestañas internas de formularios ----------------------------------- */
+
+.admin-tabbar-wrap {
+    overflow-x: auto;
+    padding: 4px;
+    margin-bottom: 1rem;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius);
+    background: var(--adm-surface);
+    scrollbar-width: thin;
+}
+.admin-tabbar { display: flex; flex-wrap: nowrap; gap: 4px; min-width: max-content; }
+.admin-tabbar .nav-link {
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 34px;
+    padding: .35rem .9rem;
+    border-radius: 6px;
+    color: var(--adm-muted);
+    background: transparent;
+    font-size: .8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color var(--adm-fast), background-color var(--adm-fast);
+}
+.admin-tabbar .nav-link:hover { color: var(--adm-ink); background: var(--adm-bg); }
+.admin-tabbar .nav-link.active { color: #fff; background: var(--adm-toolbar-bg); }
+.admin-tab-number, .admin-tab-count {
+    display: inline-grid;
+    min-width: 1.3rem;
+    height: 1.3rem;
+    place-items: center;
+    padding: 0 .3rem;
+    border-radius: 999px;
+    color: var(--adm-muted);
+    background: var(--adm-bg);
+    font-size: .6875rem;
+    font-weight: 700;
+}
+.admin-tabbar .nav-link.active .admin-tab-number,
+.admin-tabbar .nav-link.active .admin-tab-count { color: var(--adm-toolbar-bg); background: #fff; }
+.admin-tab-content { min-width: 0; }
+.admin-tab-content > .tab-pane > .row { --bs-gutter-y: 1rem; }
+.admin-tab-content .admin-card { min-width: 0; }
+
+/* ---- Resúmenes laterales de formularios --------------------------------- */
+
+.admin-summary-sticky { position: sticky; top: calc(var(--adm-header-h) + var(--adm-submenu-h) + 1rem); }
+.admin-summary-block { padding-top: .85rem; border-top: 1px solid var(--adm-border); }
+.admin-summary-list { display: grid; gap: .65rem; }
+.admin-summary-list > div { min-width: 0; }
+.admin-summary-list dt { color: var(--adm-muted); font-size: .72rem; font-weight: 600; }
+.admin-summary-list dd { overflow-wrap: anywhere; margin: .1rem 0 0; font-size: .8125rem; }
+
+.settings-summary-logo,
+.content-summary-image {
+    display: grid;
+    width: 100%;
+    min-height: 8rem;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--adm-border);
+    border-radius: var(--adm-radius-sm);
+    background: var(--adm-bg);
+}
+.settings-summary-logo img { display: block; width: 100%; max-height: 12rem; object-fit: contain; }
+.settings-summary-logo i { color: var(--adm-primary); font-size: 3rem; }
+.content-summary-image { max-height: 13rem; }
+.content-summary-image img { display: block; width: 100%; max-height: 13rem; object-fit: cover; }
+.content-summary-image > div { display: grid; justify-items: center; gap: .35rem; color: var(--adm-muted); font-size: .75rem; }
+.content-summary-image i { color: var(--adm-accent); font-size: 2rem; }
+.content-form-current-image { display: block; width: min(100%, 22rem); max-height: 15rem; border-radius: var(--adm-radius-sm); object-fit: cover; }
+.settings-logo-preview { display: block; width: min(100%, 240px); max-height: 150px; padding: .5rem; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-sm); background: var(--institutional-primary); object-fit: contain; object-position: left center; }
+.favicon-preview { width: 48px; height: 48px; object-fit: contain; }
+
+/* ---- Vista previa del portal (usa los colores del portal, no del panel) - */
+
+.theme-preview { min-height: 330px; font-family: var(--institutional-font, system-ui), sans-serif; }
+.theme-preview-head { display: flex; justify-content: space-between; align-items: center; padding: .85rem 1rem; border-radius: var(--adm-radius-sm); color: #fff; background: var(--institutional-primary); }
+.theme-preview-head span { color: rgba(255, 255, 255, .72); font-size: .8rem; }
+.btn-preview-primary { color: #fff; background: var(--institutional-primary); border-color: var(--institutional-primary); }
+.btn-preview-accent { color: var(--institutional-primary); background: var(--institutional-accent); border-color: var(--institutional-accent); }
+.theme-swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
+.theme-swatches span { padding: .3rem .6rem; border-radius: 99px; color: #075b6d; background: color-mix(in srgb, var(--institutional-secondary) 20%, #fff); font-size: .75rem; font-weight: 700; }
+
+/* ---- Multimedia --------------------------------------------------------- */
+
+.media-card { overflow: hidden; border: 1px solid var(--adm-border); border-radius: var(--adm-radius); background: var(--adm-surface); box-shadow: var(--adm-shadow-sm); transition: border-color var(--adm-fast), box-shadow var(--adm-fast); }
+.media-card:hover { border-color: rgba(var(--adm-primary-rgb), .35); box-shadow: var(--adm-shadow); }
+.media-thumb { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--adm-bg); }
+.media-document { display: grid; place-items: center; gap: .5rem; aspect-ratio: 16 / 10; color: var(--adm-danger); background: #FFF3F4; }
+.media-document i { font-size: 2.75rem; }
+.media-document span { color: var(--adm-muted); font-size: .8rem; }
+
+/* ---- Estado vacío ------------------------------------------------------- */
+
+.empty-content {
+    display: grid;
+    justify-items: center;
+    gap: .6rem;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--adm-border-strong);
+    border-radius: var(--adm-radius);
+    color: var(--adm-muted);
+    text-align: center;
+}
+.empty-content i { color: var(--adm-accent); font-size: 2rem; }
+.empty-content p { max-width: 40rem; margin: 0; }

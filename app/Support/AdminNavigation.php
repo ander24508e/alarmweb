@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Http\Request;
+
+/**
+ * Resuelve config/admin-navigation.php para la petición actual: URL de cada
+ * elemento, elemento activo y módulo activo.
+ */
+final class AdminNavigation
+{
+    /**
+     * @return array{modules: array<string, array<string, mixed>>, current: array<string, mixed>|null}
+     */
+    public static function build(Request $request): array
+    {
+        $modules = [];
+        $current = null;
+
+        foreach (config('admin-navigation.modules', []) as $key => $module) {
+            $items = array_map(fn (array $item): array => [
+                'label' => $item['label'],
+                'icon' => $item['icon'] ?? null,
+                'url' => route($item['route'], $item['params'] ?? []),
+                'active' => self::matches($request, $item),
+            ], $module['items']);
+
+            $active = in_array(true, array_column($items, 'active'), true);
+
+            $modules[$key] = [
+                'key' => $key,
+                'label' => $module['label'],
+                'icon' => $module['icon'],
+                'shortcut' => $module['key'] ?? null,
+                'sidebar' => $module['sidebar'] ?? true,
+                'url' => $items[0]['url'],
+                'active' => $active,
+                'items' => $items,
+            ];
+
+            if ($active && $current === null) {
+                $current = $key;
+            }
+        }
+
+        return [
+            'modules' => $modules,
+            'current' => $current === null ? null : $modules[$current],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private static function matches(Request $request, array $item): bool
+    {
+        if (! $request->routeIs(...($item['active'] ?? [$item['route']]))) {
+            return false;
+        }
+
+        foreach ($item['params'] ?? [] as $name => $value) {
+            if ((string) $request->route($name) !== (string) $value) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

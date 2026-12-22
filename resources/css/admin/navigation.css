@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Navegación: menú lateral, submenú horizontal, menú del usuario, móvil
+   ========================================================================== */
+
+/* ---- Menú lateral ------------------------------------------------------- */
+
+.adm-sidebar {
+    position: sticky;
+    z-index: 1020;
+    top: var(--adm-header-h);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100vh - var(--adm-header-h));
+    padding: .75rem .5rem;
+    background: var(--adm-sidebar-bg);
+}
+
+/* minmax(0, 1fr): el texto oculto no debe ensanchar la columna del menú */
+.adm-sidebar-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.adm-sidebar > nav { min-width: 0; }
+
+.adm-sidebar-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    height: 44px;
+    padding: 0 .7rem;
+    border: 0;
+    border-radius: var(--adm-radius-sm);
+    color: rgba(255, 255, 255, .64);
+    background: transparent;
+    font-size: .875rem;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--adm-fast), background-color var(--adm-fast);
+}
+.adm-sidebar-link i { flex: 0 0 auto; width: 22px; font-size: 1.25rem; line-height: 1; text-align: center; }
+.adm-sidebar-link:hover, .adm-sidebar-link:focus-visible { color: #fff; background: rgba(255, 255, 255, .08); }
+.adm-sidebar-link.active { color: #fff; background: rgba(var(--adm-primary-rgb), .9); }
+.adm-sidebar-link.active::before {
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: -.5rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--adm-accent);
+    content: "";
+}
+.adm-body .adm-sidebar :focus-visible { outline-color: var(--adm-accent); }
+
+/* visibility evita que el texto oculto capture el cursor fuera del menú */
+.adm-sidebar-text {
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--adm-fast) var(--adm-ease), visibility var(--adm-fast);
+}
+.adm-sidebar-expanded .adm-sidebar-text { opacity: 1; visibility: visible; }
+
+/* Nombre emergente cuando el menú está contraído */
+.adm-sidebar-link[data-label]::after {
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: calc(100% + .75rem);
+    padding: .35rem .6rem;
+    border-radius: 6px;
+    color: #fff;
+    background: var(--adm-sidebar-bg);
+    box-shadow: var(--adm-shadow-lg);
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    content: attr(data-label);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-4px, -50%);
+    transition: opacity var(--adm-fast), transform var(--adm-fast) var(--adm-ease);
+}
+.adm-sidebar-link[data-label]:hover::after,
+.adm-sidebar-link[data-label]:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+.adm-sidebar-expanded .adm-sidebar-link[data-label]::after { display: none; }
+
+.adm-sidebar-toggle i { transition: transform var(--adm-normal) var(--adm-ease); }
+.adm-sidebar-expanded .adm-sidebar-toggle i { transform: rotate(180deg); }
+
+/* ---- Submenú horizontal ------------------------------------------------- */
+
+.adm-submenu {
+    position: sticky;
+    z-index: 1010;
+    top: var(--adm-header-h);
+    display: flex;
+    align-items: stretch;
+    gap: 1.25rem;
+    height: var(--adm-submenu-h);
+    padding: 0 1.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--adm-border);
+    background: var(--adm-surface);
+    scrollbar-width: none;
+}
+.adm-submenu::-webkit-scrollbar { display: none; }
+
+.adm-submenu-module {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .45rem;
+    padding-right: 1.25rem;
+    border-right: 1px solid var(--adm-border);
+    color: var(--adm-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.adm-submenu-module i { color: var(--adm-primary); font-size: .95rem; }
+
+.adm-submenu-list { display: flex; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+
+.adm-submenu-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    height: 100%;
+    padding: 0 .75rem;
+    color: var(--adm-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--adm-fast);
+}
+.adm-submenu-link:hover { color: var(--adm-ink); }
+.adm-submenu-link::after {
+    position: absolute;
+    right: .75rem;
+    bottom: -1px;
+    left: .75rem;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--adm-primary);
+    content: "";
+    transform: scaleX(0);
+    transition: transform var(--adm-normal) var(--adm-ease);
+}
+.adm-submenu-link.active { color: var(--adm-ink); }
+.adm-submenu-link.active::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--adm-primary);
+    content: "";
+}
+.adm-submenu-link.active::after { transform: scaleX(1); }
+
+/* ---- Menú del usuario --------------------------------------------------- */
+
+.adm-user-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    height: 36px;
+    padding: 0 .5rem 0 .25rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--adm-ink);
+    background: transparent;
+    font-size: .8125rem;
+    font-weight: 600;
+    transition: background-color var(--adm-fast);
+}
+.adm-user-btn:hover, .adm-user-btn[aria-expanded="true"] { background: var(--adm-bg); }
+
+.adm-avatar {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--adm-toolbar-bg);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+.adm-user-caret { color: var(--adm-muted); font-size: .7rem; }
+
+.adm-user-menu {
+    min-width: 240px;
+    padding: .35rem;
+    border-color: var(--adm-border);
+    border-radius: var(--adm-radius);
+    box-shadow: var(--adm-shadow-lg);
+    font-size: .8125rem;
+}
+.adm-user-menu-head { display: grid; padding: .6rem .75rem .7rem; margin-bottom: .25rem; border-bottom: 1px solid var(--adm-border); }
+.adm-user-menu-head span { color: var(--adm-muted); font-size: .75rem; }
+.adm-user-menu .dropdown-item { display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem; border-radius: 6px; }
+.adm-user-menu .dropdown-item i { color: var(--adm-muted); }
+.adm-user-menu .dropdown-item:hover { background: var(--adm-bg); }
+.adm-user-menu .dropdown-item.active, .adm-user-menu .dropdown-item:active { color: var(--adm-primary); background: var(--adm-panel); }
+.adm-user-menu .adm-logout, .adm-user-menu .adm-logout i { color: var(--adm-danger); }
+
+/* ---- Menú móvil (offcanvas) -------------------------------------------- */
+
+.adm-offcanvas { --bs-offcanvas-width: 290px; --bs-offcanvas-border-color: rgba(255, 255, 255, .08); color: #fff; background: var(--adm-sidebar-bg); }
+.adm-offcanvas .offcanvas-header { border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.adm-offcanvas .offcanvas-title { font-size: .95rem; font-weight: 700; }
+.adm-offcanvas-group { padding: .5rem 0 .75rem; }
+.adm-offcanvas-group + .adm-offcanvas-group { border-top: 1px solid rgba(255, 255, 255, .08); }
+.adm-offcanvas-group h3 { display: flex; align-items: center; gap: .6rem; margin: .5rem .5rem .4rem; color: rgba(255, 255, 255, .55); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.adm-offcanvas-group.active h3 { color: var(--adm-accent); }
+.adm-offcanvas-group ul { margin: 0; padding: 0; list-style: none; }
+.adm-offcanvas-group a { display: block; padding: .55rem .75rem .55rem 2.1rem; border-radius: var(--adm-radius-sm); color: rgba(255, 255, 255, .82); text-decoration: none; }
+.adm-offcanvas-group a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.adm-offcanvas-group a.active { color: #fff; background: rgba(var(--adm-primary-rgb), .9); }
+
+@media (max-width: 991.98px) {
+    .adm-sidebar { display: none; }
+    .adm-submenu { padding: 0 1rem; gap: .75rem; }
+    .adm-submenu-module { padding-right: .75rem; }
+}
+
+@media (max-width: 575.98px) {
+    .adm-user-name, .adm-user-caret, .adm-submenu-module { display: none; }
+    .adm-user-btn { padding: 0 .25rem; }
+}

@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Tokens del panel administrativo
+   Paleta propia, independiente de los colores del portal (--institutional-*).
+   ========================================================================== */
+
+:root {
+    /* Superficies */
+    --adm-sidebar-bg: #000417;      /* Menú lateral: azul nocturno */
+    --adm-toolbar-bg: #001E4B;      /* Barra de herramientas: azul marino */
+    --adm-header-bg: #FFFFFF;       /* Encabezado */
+    --adm-bg: #F4F6FF;              /* Fondo del área de trabajo */
+    --adm-surface: #FFFFFF;         /* Tarjetas y tablas */
+    --adm-panel: #E3E8FF;           /* Panel de detalles */
+    --adm-selected: #CCD5FF;        /* Registro seleccionado */
+
+    /* Acentos */
+    --adm-primary: #1640FF;         /* Enlaces, indicadores, acción principal */
+    --adm-primary-hover: #0F31D6;
+    --adm-primary-rgb: 22, 64, 255;
+    --adm-accent: #3FBCF1;          /* Acentos decorativos */
+
+    /* Texto y bordes */
+    --adm-ink: #000417;
+    --adm-muted: #526078;
+    --adm-border: #DCE2EC;
+    --adm-border-strong: #C5CEDD;
+
+    /* Estados */
+    --adm-success: #0A8F4A;
+    --adm-warning: #B86E00;
+    --adm-danger: #D4213A;
+
+    /* Dimensiones */
+    --adm-header-h: 48px;
+    --adm-submenu-h: 40px;
+    --adm-toolbar-h: 52px;
+    --adm-sidebar-w: 60px;
+    --adm-sidebar-w-expanded: 220px;
+    --adm-control-h: 38px;
+    --adm-radius: 10px;
+    --adm-radius-sm: 8px;
+    --adm-gap: 1.25rem;
+
+    /* Sombras y movimiento */
+    --adm-shadow-sm: 0 1px 2px rgba(0, 4, 23, .06);
+    --adm-shadow: 0 1px 2px rgba(0, 4, 23, .05), 0 4px 14px rgba(0, 4, 23, .05);
+    --adm-shadow-lg: 0 12px 32px rgba(0, 4, 23, .16);
+    --adm-ease: cubic-bezier(.2, .7, .2, 1);
+    --adm-fast: 150ms;
+    --adm-normal: 220ms;
+
+    --adm-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Bootstrap adaptado al panel */
+.adm-body {
+    --bs-body-font-family: var(--adm-font);
+    --bs-body-font-size: .875rem;
+    --bs-body-color: var(--adm-ink);
+    --bs-body-bg: var(--adm-bg);
+    --bs-secondary-color: var(--adm-muted);
+    --bs-border-color: var(--adm-border);
+    --bs-border-radius: var(--adm-radius-sm);
+    --bs-border-radius-lg: var(--adm-radius);
+    --bs-link-color: var(--adm-primary);
+    --bs-link-color-rgb: var(--adm-primary-rgb);
+    --bs-link-hover-color: var(--adm-primary-hover);
+    --bs-link-hover-color-rgb: 15, 49, 214;
+    --bs-primary: var(--adm-primary);
+    --bs-primary-rgb: var(--adm-primary-rgb);
+    --bs-focus-ring-color: rgba(var(--adm-primary-rgb), .25);
+    font-family: var(--adm-font);
+    font-size: .875rem;
+    color: var(--adm-ink);
+    background: var(--adm-bg);
+}
+
+.adm-body .text-secondary { color: var(--adm-muted) !important; }
+
+.adm-body :focus-visible {
+    outline: 2px solid var(--adm-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-body *, .adm-body *::before, .adm-body *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -1,0 +1,11 @@
+/*
+ * Panel administrativo: hoja independiente del portal público (app.css).
+ * Orden: Bootstrap → tokens → estructura → navegación → componentes.
+ */
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+@import "./admin/theme.css";
+@import "./admin/layout.css";
+@import "./admin/navigation.css";
+@import "./admin/components.css";

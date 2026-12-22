@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Estructura: encabezado, menú lateral, área de trabajo
+   ========================================================================== */
+
+.adm-skip-link {
+    position: fixed;
+    z-index: 2000;
+    top: .5rem;
+    left: .5rem;
+    padding: .6rem .9rem;
+    border-radius: var(--adm-radius-sm);
+    color: #fff;
+    background: var(--adm-primary);
+    transform: translateY(-200%);
+    transition: transform var(--adm-fast) var(--adm-ease);
+}
+.adm-skip-link:focus { color: #fff; transform: translateY(0); }
+
+/* ---- Encabezado --------------------------------------------------------- */
+
+.adm-header {
+    position: sticky;
+    z-index: 1030;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    height: var(--adm-header-h);
+    padding: 0 1rem 0 .75rem;
+    border-bottom: 1px solid var(--adm-border);
+    background: var(--adm-header-bg);
+}
+
+.adm-brand {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    color: var(--adm-ink);
+    text-decoration: none;
+}
+.adm-brand:hover { color: var(--adm-ink); }
+.adm-brand-logo { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+.adm-brand-name { font-size: .95rem; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.adm-brand-divider { width: 1px; height: 20px; background: var(--adm-border-strong); }
+.adm-brand-sub { color: var(--adm-muted); font-size: .85rem; white-space: nowrap; }
+
+.adm-header-actions { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+
+.adm-header-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    height: 34px;
+    padding: 0 .7rem;
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--adm-fast), background-color var(--adm-fast);
+}
+.adm-header-link:hover { color: var(--adm-primary); background: var(--adm-bg); }
+
+.adm-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--adm-radius-sm);
+    color: var(--adm-ink);
+    background: transparent;
+    font-size: 1.35rem;
+    transition: background-color var(--adm-fast);
+}
+.adm-icon-btn:hover { background: var(--adm-bg); }
+.adm-header-burger { display: none; }
+
+/* ---- Contenedor --------------------------------------------------------- */
+
+.adm-shell {
+    display: grid;
+    grid-template-columns: var(--adm-sidebar-w) minmax(0, 1fr);
+    min-height: calc(100vh - var(--adm-header-h));
+    transition: grid-template-columns var(--adm-normal) var(--adm-ease);
+}
+.adm-sidebar-expanded .adm-shell { grid-template-columns: var(--adm-sidebar-w-expanded) minmax(0, 1fr); }
+
+.adm-workspace { display: flex; flex-direction: column; min-width: 0; }
+
+/* ---- Barra de herramientas (filtros, búsqueda, acciones) ---------------- */
+
+.adm-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    min-height: var(--adm-toolbar-h);
+    padding: .5rem 1.25rem;
+    color: #fff;
+    background: var(--adm-toolbar-bg);
+}
+
+/* ---- Contenido ---------------------------------------------------------- */
+
+.adm-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: var(--adm-gap) 1.5rem 2rem;
+}
+.adm-main:focus { outline: 0; }
+
+.adm-alert { display: flex; align-items: center; gap: .5rem; }
+
+/* ---- Adaptación a pantallas -------------------------------------------- */
+
+@media (max-width: 991.98px) {
+    .adm-header-burger { display: inline-grid; }
+    .adm-shell, .adm-sidebar-expanded .adm-shell { display: block; }
+    .adm-main { padding: 1rem; }
+    .adm-toolbar { padding: .5rem 1rem; }
+}
+
+@media (max-width: 575.98px) {
+    .adm-header { gap: .4rem; padding: 0 .5rem; }
+    .adm-brand-divider, .adm-brand-sub, .adm-header-link-text { display: none; }
+    .adm-main { padding: .75rem; }
+}
