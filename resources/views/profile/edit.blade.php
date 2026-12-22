@@ -9,14 +9,11 @@
         <div class="col-12 col-xl-6">
             <section class="admin-card h-100">
                 <h2 class="h5 fw-bold">Datos del administrador</h2>
-                <p class="text-secondary small">Esta cuenta administra el contenido del portal.</p>
-                <form method="POST" action="{{ route('profile.update') }}" class="vstack gap-3">
-                    @csrf @method('PATCH')
-                    <div><label class="form-label" for="name">Nombre</label><input id="name" name="name" class="form-control" value="{{ old('name', $user->name) }}" required></div>
-                    <div><label class="form-label" for="email">Correo electrónico</label><input id="email" name="email" type="email" class="form-control" value="{{ old('email', $user->email) }}" required></div>
-                    @foreach ($errors->all() as $error)<p class="text-danger small mb-0">{{ $error }}</p>@endforeach
-                    <button class="btn btn-institutional align-self-start">Guardar cambios</button>
-                </form>
+                <p class="text-secondary small">Cuenta administrativa fija del portal. El nombre y el correo no se pueden modificar.</p>
+                <dl class="vstack gap-3 mb-0">
+                    <div><dt class="form-label mb-1">Nombre</dt><dd class="form-control bg-light mb-0">{{ $user->name }}</dd></div>
+                    <div><dt class="form-label mb-1">Correo electrónico</dt><dd class="form-control bg-light mb-0">{{ $user->email }}</dd></div>
+                </dl>
             </section>
         </div>
         <div class="col-12 col-xl-6">

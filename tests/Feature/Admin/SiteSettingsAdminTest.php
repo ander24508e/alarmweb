@@ -102,7 +102,7 @@ class SiteSettingsAdminTest extends TestCase
     public function test_administrator_can_reorder_and_hide_homepage_sections(): void
     {
         $this->seed();
-        $admin = User::factory()->admin()->create();
+        $admin = User::query()->where('is_admin', true)->sole();
         $section = \App\Models\PageSection::query()->where('code', 'news')->firstOrFail();
 
         $this->actingAs($admin)

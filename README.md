@@ -28,12 +28,11 @@ Incluye portada administrable, información de alarmas comunitarias, páginas in
    docker compose -f compose.yaml -f compose.local.yaml up -d db
    docker compose -f compose.yaml -f compose.local.yaml run --rm app php artisan migrate --seed
    docker compose -f compose.yaml -f compose.local.yaml up -d app queue web
-   docker compose -f compose.yaml -f compose.local.yaml exec app php artisan admin:create
    ```
 
 5. Abre <http://localhost:8080> y entra al panel en <http://localhost:8080/admin/login>.
 
-La cuenta se crea con un comando interactivo, no hay contraseñas predeterminadas. La carga de ejemplo está marcada como demostración para que pueda revisarse y editarse antes de difusión.
+`migrate --seed` crea la cuenta administradora fija definida en `config/admin.php` (`admin@cscm-sd.local`). Su contraseña inicial es `ADMIN_INITIAL_PASSWORD` o, si no se define, la de `config/admin.php`: cámbiala en el primer inicio de sesión. La carga de ejemplo está marcada como demostración para que pueda revisarse y editarse antes de difusión.
 
 ## Desarrollo con Laragon
 
@@ -45,7 +44,6 @@ npm install
 php artisan key:generate
 php artisan migrate --seed
 npm run build
-php artisan admin:create
 php artisan serve
 ```
 
@@ -91,7 +89,7 @@ npm run build
    php artisan optimize
    ```
 
-6. Crea la cuenta administrativa con `php artisan admin:create`. Configura SMTP real para restablecimiento de contraseña y verificación de correo.
+6. Crea la cuenta administrativa fija con `php artisan db:seed --class=AdminUserSeeder` (define antes `ADMIN_INITIAL_PASSWORD` en `.env`) y cambia la contraseña en el primer inicio de sesión. El nombre y el correo se editan solo en `config/admin.php`; la contraseña, desde **Mi cuenta** o con `php artisan admin:password`. Configura SMTP real para restablecimiento de contraseña y verificación de correo.
 
 En producción no ejecutes `db:seed` completo: también publica ejemplos de demostración. Ejecuta solo `SiteSettingsSeeder` para crear la configuración inicial y agrega el contenido institucional aprobado desde el panel.
 

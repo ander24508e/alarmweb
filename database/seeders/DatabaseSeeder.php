@@ -14,7 +14,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // La única cuenta administrativa se crea mediante `php artisan admin:create`.
+        // Cuenta administrativa fija: datos en config/admin.php.
+        $this->call(AdminUserSeeder::class);
         $this->call(SiteSettingsSeeder::class);
         $this->call(DemoContentSeeder::class);
     }

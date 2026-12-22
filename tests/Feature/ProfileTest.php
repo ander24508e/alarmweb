@@ -21,44 +21,22 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_profile_information_can_be_updated(): void
+    public function test_name_and_email_cannot_be_changed_from_the_panel(): void
     {
         $user = User::factory()->admin()->create();
 
         $response = $this
             ->actingAs($user)
             ->patch('/admin/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
+                'name' => 'Otro nombre',
+                'email' => 'otro@example.com',
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/admin/profile');
+        $response->assertMethodNotAllowed();
 
         $user->refresh();
-
-        $this->assertSame('Test User', $user->name);
-        $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
-    }
-
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
-    {
-        $user = User::factory()->admin()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->patch('/admin/profile', [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/admin/profile');
-
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $this->assertNotSame('Otro nombre', $user->name);
+        $this->assertNotSame('otro@example.com', $user->email);
     }
 
     public function test_administrator_cannot_delete_their_account_through_the_interface(): void

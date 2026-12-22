@@ -26,3 +26,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Base SQLite local (no versionar)
+/alarmweb
+*.sqlite

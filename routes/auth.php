@@ -55,7 +55,6 @@ Route::prefix('admin')->group(function (): void {
         Route::delete('/redirecciones/{redirect}', [RedirectAdminController::class, 'destroy'])->name('admin.redirects.destroy');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
 
         Route::get('/verify-email', EmailVerificationPromptController::class)->name('verification.notice');
