@@ -30,12 +30,15 @@ RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 
 COPY --from=assets /build/public/build /var/www/html/public/build
 COPY deploy/php.ini /usr/local/etc/php/conf.d/zz-production.ini
+COPY deploy/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 9000
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["php-fpm", "-F"]
 
 FROM nginx:1.28-alpine AS web
 COPY --from=app /var/www/html/public /usr/share/nginx/html
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 RUN rm -f /usr/share/nginx/html/hot
-EXPOSE 80
+EXPOSE 8000
