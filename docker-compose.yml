@@ -100,6 +100,9 @@ services:
       - public_uploads:/srv/public:ro
     expose:
       - "8000"
+    labels:
+      # web está en dos redes: Traefik debe usar la de Dokploy, no "backend".
+      - traefik.docker.network=dokploy-network
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/robots.txt"]
       interval: 15s
