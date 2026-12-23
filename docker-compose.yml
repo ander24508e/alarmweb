@@ -52,7 +52,11 @@ services:
       retries: 3
       start_period: 120s
     networks:
-      - backend
+      backend:
+        # Nombre único: nginx llega a PHP-FPM por aquí sin chocar con otros
+        # servicios llamados "app" en la red compartida de Dokploy.
+        aliases:
+          - cscm-sd-app
 
   queue:
     image: ${APP_IMAGE:-cscm-sd-portal:local}
@@ -96,8 +100,16 @@ services:
       - public_uploads:/srv/public:ro
     expose:
       - "8000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/robots.txt"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     networks:
       - backend
+      # Red del proxy de Dokploy (Traefik): solo el servicio web se publica.
+      - dokploy-network
 
 volumes:
   postgres_data:
@@ -106,3 +118,5 @@ volumes:
 networks:
   backend:
     driver: bridge
+  dokploy-network:
+    external: true

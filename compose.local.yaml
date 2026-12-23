@@ -16,3 +16,9 @@ services:
   web:
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:8000"
+
+networks:
+  # En local no existe la red de Dokploy: se crea una red propia.
+  dokploy-network:
+    external: false
+    name: cscm-sd-local-proxy
