@@ -103,6 +103,27 @@
     background: var(--adm-toolbar-bg);
 }
 
+/* Título de la página: a la izquierda del buscador. */
+.adm-toolbar-heading {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .15rem;
+    max-width: 22rem;
+    margin: 0 .5rem 0 0;
+    padding-right: 1rem;
+    border-right: 1px solid rgba(255, 255, 255, .18);
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.adm-toolbar-heading .adm-count { flex: 0 0 auto; vertical-align: 0; }
+.adm-toolbar-heading:last-child, .adm-toolbar-heading:has(+ .adm-toolbar-actions) { border-right: 0; padding-right: 0; }
+
 /* ---- Contenido ---------------------------------------------------------- */
 
 .adm-main {
@@ -121,6 +142,10 @@
     .adm-shell, .adm-sidebar-expanded .adm-shell { display: block; }
     .adm-main { padding: 1rem; }
     .adm-toolbar { padding: .5rem 1rem; }
+}
+
+@media (max-width: 767.98px) {
+    .adm-toolbar-heading { flex-basis: 100%; max-width: none; margin-right: 0; padding-right: 0; border-right: 0; }
 }
 
 @media (max-width: 575.98px) {

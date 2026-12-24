@@ -9,4 +9,5 @@ import './admin/tables';
 import './admin/dashboard';
 import './admin/media';
 import './admin/redirects';
+import './admin/roles';
 import './password-toggle';

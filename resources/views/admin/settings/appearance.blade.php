@@ -2,6 +2,14 @@
 
 @section('title', 'Apariencia')
 
+@section('heading')
+    <x-admin.page-header title="Apariencia">
+        <x-slot:actions>
+            <a class="btn btn-outline-light" href="{{ route('admin.settings.edit') }}"><i class="bi bi-gear me-1" aria-hidden="true"></i> Configuración general</a>
+        </x-slot:actions>
+    </x-admin.page-header>
+@endsection
+
 @section('content')
     @php
         $hasSectionErrors = collect($errors->keys())->contains(fn ($key) => str_starts_with($key, 'sections.'));
@@ -15,8 +23,6 @@
     @cannot('settings.update')
         <div class="alert alert-info d-flex gap-2 align-items-center" role="status"><i class="bi bi-eye" aria-hidden="true"></i> Modo de solo lectura: tu rol puede consultar la configuración, pero no modificarla.</div>
     @endcannot
-    <p class="eyebrow mb-2">Personalización visual</p>
-    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4"><div><h1 class="h2 fw-bold mb-1">Apariencia</h1><p class="text-secondary mb-0">Personaliza la identidad visual y organiza los módulos de la portada.</p></div><a class="btn btn-outline-secondary" href="{{ route('admin.settings.edit') }}">Configuración general</a></div>
     @if ($errors->any())<div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>@endif
     <div class="admin-tab-layout" data-tab-layout>
         <div class="admin-tabbar-wrap">

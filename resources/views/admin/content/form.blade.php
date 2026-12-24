@@ -2,6 +2,18 @@
 
 @section('title', ($editing ? 'Editar' : 'Crear').' '.$contentType->singularLabel())
 
+@section('heading')
+    @php($headingListUrl = route('admin.content.index', ['type' => $contentType->value]).(($back ?? '') !== '' ? '?'.$back : ''))
+    <x-admin.page-header :title="($editing ? 'Editar' : 'Crear').' '.mb_strtolower($contentType->singularLabel())">
+        <x-slot:actions>
+            <a class="btn btn-outline-light" href="{{ $headingListUrl }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a {{ mb_strtolower($contentType->label()) }}</a>
+            @if ($editing && $item->isPubliclyVisible() && $item->publicUrl())
+                <a class="btn btn-outline-light" href="{{ $item->publicUrl() }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-eye" aria-hidden="true"></i> Ver en el portal</a>
+            @endif
+        </x-slot:actions>
+    </x-admin.page-header>
+@endsection
+
 @section('content')
     @php
         $hasSpecificTab = in_array($contentType->value, ['trainings', 'documents'], true)
@@ -36,14 +48,6 @@
         $back = $back ?? '';
         $listUrl = route('admin.content.index', ['type' => $contentType->value]).($back !== '' ? '?'.$back : '');
     @endphp
-    <x-admin.page-header :eyebrow="$contentType->label()" :title="($editing ? 'Editar' : 'Crear').' '.mb_strtolower($contentType->singularLabel())" description="Organiza la información y revisa su publicación antes de guardar.">
-        <x-slot:actions>
-            <a class="btn btn-outline-secondary" href="{{ $listUrl }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a {{ mb_strtolower($contentType->label()) }}</a>
-            @if ($editing && $item->isPubliclyVisible() && $item->publicUrl())
-                <a class="btn btn-outline-secondary" href="{{ $item->publicUrl() }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-eye" aria-hidden="true"></i> Ver en el portal</a>
-            @endif
-        </x-slot:actions>
-    </x-admin.page-header>
     @if ($errors->any())<div class="alert alert-danger" role="alert"><strong>Revisa estos campos:</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <div class="row g-3 align-items-start admin-form-layout" data-tab-layout>
         <aside class="col-12 col-xl-4 order-1 order-xl-1">

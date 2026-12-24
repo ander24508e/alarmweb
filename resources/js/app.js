@@ -46,23 +46,6 @@ if (publicNavbar) {
     updateNavbar();
 }
 
-const backToTop = document.querySelector('[data-back-to-top]');
-
-if (backToTop) {
-    const updateBackToTop = () => {
-        const visible = window.scrollY > 420;
-        backToTop.classList.toggle('is-visible', visible);
-        backToTop.setAttribute('aria-hidden', String(!visible));
-        backToTop.tabIndex = visible ? 0 : -1;
-    };
-
-    window.addEventListener('scroll', updateBackToTop, { passive: true });
-    updateBackToTop();
-    backToTop.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-    });
-}
-
 const faqSearch = document.querySelector('[data-faq-search]');
 
 if (faqSearch) {

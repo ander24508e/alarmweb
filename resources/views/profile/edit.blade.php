@@ -2,9 +2,11 @@
 
 @section('title', 'Mi cuenta')
 
+@section('heading')
+    <x-admin.page-header title="Mi cuenta" />
+@endsection
+
 @section('content')
-    <p class="eyebrow mb-2">Seguridad de la cuenta</p>
-    <h1 class="h2 fw-bold mb-4">Mi cuenta</h1>
     <div class="row g-4">
         <div class="col-12 col-xl-6">
             <section class="admin-card h-100">

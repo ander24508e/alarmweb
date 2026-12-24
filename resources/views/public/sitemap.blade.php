@@ -1,5 +1,5 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    @foreach ([route('home'), route('about.show'), route('community.page'), route('app.page'), route('training.index'), route('news.index'), route('campaigns.index'), route('gallery.index'), route('transparency.index'), route('faq.index'), route('contact.show')] as $url)
+    @foreach ([route('home'), route('about.show'), route('community.page'), route('app.page'), route('training.index'), route('news.index'), route('campaigns.index'), route('gallery.index'), route('transparency.index'), route('faq.index'), route('contact.show'), route('support.show')] as $url)
         <url><loc>{{ $url }}</loc></url>
     @endforeach
     @foreach ($items as $item)

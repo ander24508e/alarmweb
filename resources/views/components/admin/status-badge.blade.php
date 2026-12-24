@@ -2,9 +2,9 @@
 @props(['status', 'label' => null, 'trashed' => false, 'demo' => false])
 @php
     $tone = match ($status) {
-        'published', 'completed', 'active' => 'success',
+        'published', 'completed', 'active', 'done' => 'success',
         'cancelled' => 'danger',
-        'rescheduled' => 'warning',
+        'rescheduled', 'new' => 'warning',
         'archived', 'paused' => 'muted',
         default => 'draft',
     };

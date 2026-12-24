@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ContentAdminController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RedirectAdminController;
 use App\Http\Controllers\Admin\RoleAdminController;
+use App\Http\Controllers\Admin\SupportAdminController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\ProfileController;
@@ -58,6 +59,9 @@ Route::prefix('admin')->group(function (): void {
         Route::post('/redirecciones', [RedirectAdminController::class, 'store'])->middleware('permission:redirects.create')->name('admin.redirects.store');
         Route::put('/redirecciones/{redirect}', [RedirectAdminController::class, 'update'])->middleware('permission:redirects.update')->name('admin.redirects.update');
         Route::delete('/redirecciones/{redirect}', [RedirectAdminController::class, 'destroy'])->middleware('permission:redirects.delete')->name('admin.redirects.destroy');
+        Route::get('/soporte', [SupportAdminController::class, 'index'])->middleware('permission:support.view')->name('admin.support.index');
+        Route::put('/soporte/{message}', [SupportAdminController::class, 'update'])->middleware('permission:support.update')->name('admin.support.update');
+        Route::delete('/soporte/{message}', [SupportAdminController::class, 'destroy'])->middleware('permission:support.delete')->name('admin.support.destroy');
 
         Route::get('/usuarios', [UserAdminController::class, 'index'])->middleware('permission:users.view')->name('admin.users.index');
         Route::post('/usuarios', [UserAdminController::class, 'store'])->middleware('permission:users.create')->name('admin.users.store');
@@ -67,6 +71,7 @@ Route::prefix('admin')->group(function (): void {
         Route::get('/roles', [RoleAdminController::class, 'index'])->middleware('permission:roles.view')->name('admin.roles.index');
         Route::post('/roles', [RoleAdminController::class, 'store'])->middleware('permission:roles.create')->name('admin.roles.store');
         Route::put('/roles/{role}', [RoleAdminController::class, 'update'])->middleware('permission:roles.update')->name('admin.roles.update');
+        Route::post('/roles/{role}/permisos', [RoleAdminController::class, 'toggle'])->middleware('permission:roles.update')->name('admin.roles.toggle');
         Route::delete('/roles/{role}', [RoleAdminController::class, 'destroy'])->middleware('permission:roles.delete')->name('admin.roles.destroy');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -9,22 +9,28 @@
     $hasTimeline = array_sum($chart['timeline']['real']) + array_sum($chart['timeline']['demo']) > 0;
 @endphp
 
-@section('content')
-    <x-admin.page-header eyebrow="Panel administrativo" :title="'Hola, '.auth()->user()->name" description="Resumen del contenido público del Consejo de Seguridad Ciudadana Municipal.">
+@section('heading')
+    <x-admin.page-header :title="'Hola, '.auth()->user()->name">
         <x-slot:actions>
             @can('content.create')
-            <a class="btn btn-institutional" href="{{ route('admin.content.create', ['type' => 'news']) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva noticia</a>
+            <a class="btn btn-light" href="{{ route('admin.content.create', ['type' => 'news']) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva noticia</a>
             @endcan
-            <a class="btn btn-outline-secondary" href="{{ route('home') }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver portal público</a>
+            <a class="btn btn-outline-light" href="{{ route('home') }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver portal público</a>
         </x-slot:actions>
     </x-admin.page-header>
+@endsection
 
+@section('content')
     <div class="adm-stats" role="list" aria-label="Indicadores">
         <x-admin.stat-card role="listitem" label="Contenido publicado" :value="$publishedCount" icon="bi-broadcast" tone="success"
             :hint="$publishedDemoCount > 0 ? $realPublished.' reales · '.$publishedDemoCount.' de demostración' : 'Visible en el portal'" />
         <x-admin.stat-card role="listitem" label="Borradores pendientes" :value="$draftCount" icon="bi-pencil-square" tone="warning" hint="Por revisar y publicar" />
         <x-admin.stat-card role="listitem" label="Próximas capacitaciones" :value="$upcomingCount" icon="bi-calendar-event" tone="primary" :href="route('admin.content.index', ['type' => 'trainings'])" hint="Programadas a futuro" />
         <x-admin.stat-card role="listitem" label="Campañas activas" :value="$campaignCount" icon="bi-megaphone" tone="accent" :href="route('admin.content.index', ['type' => 'campaigns', 'filter' => 'published'])" :hint="$activeLinks.' '.($activeLinks === 1 ? 'enlace corto activo' : 'enlaces cortos activos')" />
+        @can('support.view')
+        <x-admin.stat-card role="listitem" label="Mensajes de soporte" :value="$supportPending" icon="bi-chat-left-text" tone="warning" :href="route('admin.support.index', $supportNew > 0 ? ['estado' => 'new'] : [])"
+            :hint="$supportNew > 0 ? $supportNew.' '.($supportNew === 1 ? 'nuevo sin leer' : 'nuevos sin leer') : 'Pendientes de atender'" />
+        @endcan
     </div>
 
     <div class="adm-dash-grid">

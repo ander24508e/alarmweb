@@ -20,6 +20,10 @@
     $hasFilters = $search !== '' || $state !== '';
 @endphp
 
+@section('heading')
+    <x-admin.page-header title="Enlaces cortos y QR" :count="$total" />
+@endsection
+
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.redirects.index') }}" role="search" aria-label="Filtrar enlaces" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre, destino o descripción…" label="Buscar enlaces" />
@@ -34,8 +38,6 @@
 @endsection
 
 @section('content')
-    <x-admin.page-header eyebrow="Difusión" title="Enlaces cortos y QR" :count="$total" description="Crea rutas fáciles de compartir y genera su código QR para afiches, volantes y redes sociales." />
-
     <div class="adm-split" data-adm-links>
         <section class="adm-split-main" aria-label="Enlaces registrados">
             <div class="adm-list">

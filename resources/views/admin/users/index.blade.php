@@ -13,6 +13,10 @@
     $selectedRoleId = (int) old('role_id', $editing->roles->first()?->id ?? $assignableRoles->firstWhere('name', \App\Models\Role::USER)?->id);
 @endphp
 
+@section('heading')
+    <x-admin.page-header title="Usuarios" :count="$total" />
+@endsection
+
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.users.index') }}" role="search" aria-label="Filtrar usuarios" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre o correo…" label="Buscar usuarios" />
@@ -28,8 +32,6 @@
 @endsection
 
 @section('content')
-    <x-admin.page-header eyebrow="Acceso" title="Usuarios" :count="$total" description="Cuentas que pueden entrar al panel. El rol Administrador gestiona todo; el rol Usuario solo consulta." />
-
     @if ($errors->has('user'))<div class="alert alert-danger" role="alert">{{ $errors->first('user') }}</div>@endif
 
     <div class="adm-split">
@@ -87,7 +89,7 @@
                                 <label class="form-label" for="role_id">Rol <span class="text-danger" aria-hidden="true">*</span></label>
                                 <select class="form-select @error('role_id') is-invalid @enderror" id="role_id" name="role_id" required>
                                     @foreach ($assignableRoles as $role)
-                                        <option value="{{ $role->id }}" @selected($selectedRoleId === $role->id)>{{ $role->name }}{{ $role->description ? ' — '.$role->description : '' }}</option>
+                                        <option value="{{ $role->id }}" @selected($selectedRoleId === $role->id)>{{ $role->name }}</option>
                                     @endforeach
                                 </select>
                             </div>

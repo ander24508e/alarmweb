@@ -55,11 +55,11 @@ Para trabajar con Vite en modo observación, usa `npm run dev` en otra terminal.
 | Rol | Qué puede hacer |
 |---|---|
 | **Administrador** | CRUD completo en todos los módulos, incluidos Usuarios y Roles. |
-| **Usuario** | Solo lectura: ve contenido, multimedia, enlaces y configuración, sin crear, editar ni eliminar. No ve Usuarios ni Roles. |
+| **Usuario** | Por defecto solo lectura: ve contenido, multimedia, enlaces, soporte y configuración. Los administradores le activan o quitan permisos con un clic en **Acceso → Roles**. Usuarios y Roles están siempre bloqueados para este rol. |
 
 - **Cuenta fija** (`administrador@cscm-sd.gob.ec`): administradora, única y protegida. No se puede eliminar, desactivar ni cambiar de rol. Es la única que puede eliminar a otros administradores.
 - **Otros administradores**: los crea cualquier administrador desde **Acceso → Usuarios**. Tienen los mismos permisos que la cuenta fija, pero no pueden eliminar, desactivar, cambiar de rol ni cambiar la contraseña de otro administrador. Nadie puede eliminarse ni quitarse el rol a sí mismo.
-- **Roles personalizados**: se crean en **Acceso → Roles** con la matriz de permisos. Administrador y Usuario son roles del sistema: no se editan ni se eliminan. Un rol con usuarios asignados no se elimina, y nadie puede otorgar permisos que su propia cuenta no tiene.
+- **Roles personalizados**: se crean en **Acceso → Roles** con la matriz de permisos. Administrador y Usuario son roles del sistema: no se renombran ni se eliminan; Administrador siempre tiene todos los permisos y los del rol Usuario se cambian con un clic (los despliegues respetan esos cambios). Un rol con usuarios asignados no se elimina, y nadie puede otorgar permisos que su propia cuenta no tiene.
 - **Catálogo**: los permisos se definen en `config/permissions_catalog.php` (`<módulo>.view|create|update|delete`). El `RoleSeeder` sincroniza la base con ese archivo en cada despliegue (también con `migrate --force` y `migrate:fresh --seed`) y no crea usuarios de prueba.
 - Una cuenta desactivada o sin rol no puede iniciar sesión; si se desactiva con la sesión abierta, se cierra en su siguiente acción.
 - Crea o modifica contenido desde el menú lateral. Los borradores, fechas futuras y elementos en papelera no aparecen en el portal público.
@@ -68,6 +68,13 @@ Para trabajar con Vite en modo observación, usa `npm run dev` en otra terminal.
 - El teléfono y demás datos institucionales no se publican hasta activar la confirmación explícita en Configuración.
 - La biblioteca multimedia acepta JPG, PNG, WebP y PDF, con tamaño y dimensiones limitados. Las imágenes públicas requieren texto alternativo.
 - Sube el logotipo oficial desde Configuración cuando el área institucional lo proporcione. El SVG incluido es una reconstrucción temporal del material de referencia.
+
+### Soporte
+
+- La ciudadanía deja mensajes en **/soporte** (enlace «Soporte» en el menú público y en el pie de página). Campos: nombre, correo, teléfono opcional, asunto, mensaje y aceptación del uso de datos.
+- Protección contra spam: campo trampa oculto y máximo 3 mensajes por IP cada 10 minutos.
+- En el panel, **Soporte → Mensajes** (atajo `G S`) lista los mensajes con buscador y filtros por estado y asunto. Abrir un mensaje nuevo lo pasa a «En revisión»; desde el detalle se cambia el estado, se anota una nota interna, se responde por correo o se elimina.
+- Permisos: `support.view`, `support.update`, `support.delete`. El menú lateral y el panel general muestran los mensajes nuevos.
 
 ## Boost
 

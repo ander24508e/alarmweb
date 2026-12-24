@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Support\Permissions\AccountRules;
 use App\Support\Permissions\PermissionCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,9 +16,11 @@ use Illuminate\View\View;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Módulo Roles. Administrador y Usuario son roles del sistema: sus
- * permisos los fija el catálogo y no se renombran ni eliminan. Los roles
- * personalizados se crean con la matriz de permisos.
+ * Módulo Roles. Administrador y Usuario son roles del sistema: no se
+ * renombran ni eliminan. Administrador siempre tiene todos los permisos.
+ * Los permisos del rol Usuario se activan o quitan con un clic en la matriz
+ * (toggle), excepto los de los módulos bloqueados (Usuarios y Roles). Los
+ * roles personalizados se crean y editan con el formulario.
  */
 class RoleAdminController extends Controller
 {
@@ -82,6 +85,68 @@ class RoleAdminController extends Controller
         $this->log($request, 'Actualizó el rol '.$role->name.'.', $role);
 
         return to_route('admin.roles.index', ['sel' => $role->id])->with('status', 'Rol actualizado.');
+    }
+
+    /**
+     * Activa o quita un permiso del rol Usuario con un clic. Solo para
+     * administradores. Activar crear, editar o eliminar activa también «Ver»;
+     * quitar «Ver» quita el resto de acciones del módulo.
+     */
+    public function toggle(Request $request, Role $role): JsonResponse
+    {
+        $actor = $request->user();
+
+        abort_unless($actor->isOwner() || $actor->hasRole(Role::ADMIN), 403, 'Solo los administradores cambian permisos.');
+        abort_unless($role->name === Role::USER, 403, 'Este rol no se cambia con un clic.');
+
+        $validated = $request->validate([
+            'permission' => ['required', 'string', Rule::in(PermissionCatalog::names())],
+            'granted' => ['required', 'boolean'],
+        ]);
+
+        $permission = $validated['permission'];
+
+        if (! PermissionCatalog::grantableToReaders($permission)) {
+            return response()->json(['message' => 'Los permisos de Usuarios y Roles están bloqueados para este rol.'], 422);
+        }
+
+        [$module, $action] = explode('.', $permission, 2);
+        $moduleActions = PermissionCatalog::modules()[$module]['actions'] ?? [];
+        $granted = $role->permissions->pluck('name');
+
+        if ($validated['granted']) {
+            $add = collect([$permission]);
+            if ($action !== 'view' && in_array('view', $moduleActions, true)) {
+                $add->push($module.'.view');
+            }
+
+            if (! AccountRules::canGrant($actor, $add->all())) {
+                return response()->json(['message' => 'No puedes otorgar permisos que tu cuenta no tiene.'], 422);
+            }
+
+            $granted = $granted->merge($add);
+        } else {
+            $remove = $action === 'view'
+                ? collect($moduleActions)->map(fn (string $item): string => $module.'.'.$item)
+                : collect([$permission]);
+
+            $granted = $granted->diff($remove);
+        }
+
+        $role->syncPermissions($granted->unique()->values()->all());
+        $this->flush();
+
+        $label = PermissionCatalog::actions()[$action] ?? $action;
+        $moduleLabel = PermissionCatalog::modules()[$module]['label'] ?? $module;
+        $this->log($request, ($validated['granted'] ? 'Activó' : 'Quitó')." «{$label}» en {$moduleLabel} al rol {$role->name}.", $role);
+
+        $permissions = $role->fresh('permissions')->permissions->pluck('name')->values();
+
+        return response()->json([
+            'message' => ($validated['granted'] ? 'Permiso activado' : 'Permiso quitado').": {$label} en {$moduleLabel}.",
+            'permissions' => $permissions,
+            'count' => $permissions->count(),
+        ]);
     }
 
     public function destroy(Request $request, Role $role): RedirectResponse

@@ -8,6 +8,7 @@
                     <a class="adm-sidebar-link {{ $module['active'] ? 'active' : '' }}" href="{{ $module['url'] }}" data-label="{{ $module['label'] }}{{ $module['shortcut'] ? ' · G '.strtoupper($module['shortcut']) : '' }}" @if ($module['shortcut']) data-adm-module-key="{{ $module['shortcut'] }}" aria-keyshortcuts="G {{ strtoupper($module['shortcut']) }}" @endif @if ($module['active']) aria-current="page" @endif>
                         <i class="bi {{ $module['icon'] }}" aria-hidden="true"></i>
                         <span class="adm-sidebar-text">{{ $module['label'] }}</span>
+                        @if ($module['badge'] > 0)<span class="adm-sidebar-badge" aria-label="{{ $module['badge'] }} {{ $module['badge'] === 1 ? 'nuevo' : 'nuevos' }}">{{ $module['badge'] > 99 ? '99+' : $module['badge'] }}</span>@endif
                     </a>
                 </li>
             @endforeach
@@ -30,7 +31,7 @@
             @foreach ($adminNav['modules'] as $module)
                 @continue(! $module['sidebar'])
                 <section class="adm-offcanvas-group {{ $module['active'] ? 'active' : '' }}">
-                    <h3><i class="bi {{ $module['icon'] }}" aria-hidden="true"></i> {{ $module['label'] }}</h3>
+                    <h3><i class="bi {{ $module['icon'] }}" aria-hidden="true"></i> {{ $module['label'] }}@if ($module['badge'] > 0) <span class="adm-sidebar-badge is-inline">{{ $module['badge'] > 99 ? '99+' : $module['badge'] }}</span>@endif</h3>
                     <ul>
                         @foreach ($module['items'] as $item)
                             <li><a class="{{ $item['active'] ? 'active' : '' }}" href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a></li>

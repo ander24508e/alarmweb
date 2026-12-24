@@ -6,6 +6,7 @@ use App\Enums\ContentType;
 use App\Http\Controllers\Controller;
 use App\Models\ContentItem;
 use App\Models\Redirect;
+use App\Models\SupportMessage;
 use App\Models\SiteSetting;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -40,6 +41,8 @@ class DashboardController extends Controller
                 ->whereNotNull('starts_at')->where('starts_at', '>=', now())->count(),
             'campaignCount' => ContentItem::query()->ofType(ContentType::Campaigns)->published()->count(),
             'activeLinks' => Redirect::query()->where('is_active', true)->count(),
+            'supportNew' => SupportMessage::query()->unread()->count(),
+            'supportPending' => SupportMessage::query()->where('status', '!=', SupportMessage::STATUS_DONE)->count(),
             'upcomingTrainings' => ContentItem::query()->ofType(ContentType::Trainings)->published()
                 ->whereNotNull('starts_at')->where('starts_at', '>=', now())->orderBy('starts_at')->take(5)->get(),
             'recentItems' => ContentItem::query()->latest('updated_at')->take(8)->get(),

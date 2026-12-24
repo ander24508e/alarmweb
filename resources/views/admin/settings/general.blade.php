@@ -2,6 +2,14 @@
 
 @section('title', 'Configuración institucional')
 
+@section('heading')
+    <x-admin.page-header title="Configuración general">
+        <x-slot:actions>
+            <a class="btn btn-outline-light" href="{{ route('admin.settings.appearance') }}"><i class="bi bi-palette me-1" aria-hidden="true"></i> Editar apariencia</a>
+        </x-slot:actions>
+    </x-admin.page-header>
+@endsection
+
 @section('content')
     @php
         $activeSettingsTab = $errors->any() ? null : (session('active_settings_tab') ?? old('active_tab'));
@@ -19,11 +27,6 @@
     @cannot('settings.update')
         <div class="alert alert-info d-flex gap-2 align-items-center" role="status"><i class="bi bi-eye" aria-hidden="true"></i> Modo de solo lectura: tu rol puede consultar la configuración, pero no modificarla.</div>
     @endcannot
-    <p class="eyebrow mb-2">Portal institucional</p>
-    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-        <div><h1 class="h2 fw-bold mb-1">Configuración general</h1><p class="text-secondary mb-0">Actualiza la información que se muestra en el portal público.</p></div>
-        <a class="btn btn-outline-secondary" href="{{ route('admin.settings.appearance') }}"><i class="bi bi-palette me-1" aria-hidden="true"></i> Editar apariencia</a>
-    </div>
     @if ($errors->any())<div class="alert alert-danger" role="alert"><strong>Revisa estos campos:</strong><ul class="mb-0 mt-2">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <div class="row g-4 align-items-start admin-form-layout" data-tab-layout>
         <aside class="col-12 col-xl-4 order-1 order-xl-1">

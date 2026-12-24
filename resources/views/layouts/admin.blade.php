@@ -7,6 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Administración') · {{ $siteSettings->short_name }}</title>
     {{-- Aplica el estado del menú lateral antes de pintar para evitar parpadeos. --}}
     <script>try { if (localStorage.getItem('adm.sidebar') === 'expanded') document.documentElement.classList.add('adm-sidebar-expanded'); } catch (e) {}</script>
@@ -23,8 +24,9 @@
         <div class="adm-workspace">
             @include('admin.partials.submenu')
 
-            @hasSection('toolbar')
+            @if ($__env->hasSection('heading') || $__env->hasSection('toolbar'))
                 <div class="adm-toolbar" role="toolbar" aria-label="Herramientas">
+                    @yield('heading')
                     @yield('toolbar')
                 </div>
             @endif

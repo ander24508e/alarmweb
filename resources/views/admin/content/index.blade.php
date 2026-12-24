@@ -10,6 +10,10 @@
     $createUrl = route('admin.content.create', ['type' => $contentType->value]).($listQuery !== '' ? '?back='.urlencode($listQuery) : '');
 @endphp
 
+@section('heading')
+    <x-admin.page-header :title="$contentType->label()" :count="$counts['all']" />
+@endsection
+
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.content.index', ['type' => $contentType->value]) }}" role="search" aria-label="Filtrar {{ mb_strtolower($contentType->label()) }}" data-adm-filters data-adm-list-target="#contentList">
         <x-admin.search-field :value="$filters['q']" placeholder="Buscar por título, dirección o categoría…" label="Buscar {{ mb_strtolower($contentType->label()) }}" />
@@ -32,8 +36,6 @@
 @endsection
 
 @section('content')
-    <x-admin.page-header eyebrow="Administración de contenido" :title="$contentType->label()" :count="$counts['all']" description="Guarda borradores y publica solo información validada. Selecciona un registro para ver su detalle." />
-
     @if ($singleOffering)
         <div class="alert alert-info adm-alert"><i class="bi bi-info-circle" aria-hidden="true"></i> El portal ofrece un solo programa de alarmas comunitarias. Usa <strong>Editar ficha del programa</strong> para actualizarlo.</div>
     @endif

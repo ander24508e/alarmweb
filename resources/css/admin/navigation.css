@@ -54,6 +54,26 @@
 }
 .adm-body .adm-sidebar :focus-visible { outline-color: var(--adm-accent); }
 
+/* Contador de pendientes (por ejemplo, mensajes de soporte nuevos). */
+.adm-sidebar-badge {
+    position: absolute;
+    top: 5px;
+    left: 1.75rem;
+    display: inline-grid;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    place-items: center;
+    padding: 0 .3rem;
+    border-radius: 999px;
+    color: #fff;
+    background: #E5484D;
+    box-shadow: 0 0 0 2px var(--adm-sidebar-bg, #0b1530);
+    font-size: .625rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.adm-sidebar-badge.is-inline { position: static; margin-left: .35rem; box-shadow: none; vertical-align: .1em; }
+
 /* visibility evita que el texto oculto capture el cursor fuera del menú */
 .adm-sidebar-text {
     overflow: hidden;

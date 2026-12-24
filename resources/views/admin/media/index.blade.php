@@ -26,6 +26,10 @@
     $hasFilters = $search !== '' || $kind !== '';
 @endphp
 
+@section('heading')
+    <x-admin.page-header title="Biblioteca multimedia" :count="$total" />
+@endsection
+
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.media.index') }}" role="search" aria-label="Filtrar archivos" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre de archivo…" label="Buscar archivos" />
@@ -44,8 +48,6 @@
 @endsection
 
 @section('content')
-    <x-admin.page-header eyebrow="Archivos del portal" title="Biblioteca multimedia" :count="$total" description="Imágenes y documentos PDF reutilizables en el contenido institucional. Selecciona un archivo para ver y editar sus propiedades." />
-
     @if ($errors->has('media'))
         <div class="alert alert-danger adm-alert" role="alert"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> {{ $errors->first('media') }}</div>
     @elseif ($errors->any())

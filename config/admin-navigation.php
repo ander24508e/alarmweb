@@ -16,6 +16,9 @@
 |   - permission: permiso necesario para verlo (config/permissions_catalog.php).
 |               Un módulo sin elementos visibles no se muestra.
 |
+| 'badge' => 'support' muestra en el módulo el número de mensajes de
+| soporte nuevos (lo resuelve App\Support\AdminNavigation).
+|
 | 'sidebar' => false oculta el módulo del menú lateral (Mi cuenta vive en
 | el menú del usuario, en el encabezado).
 |
@@ -75,6 +78,16 @@ return [
                 ['label' => 'Multimedia', 'icon' => 'bi-folder2-open', 'route' => 'admin.media.index', 'active' => ['admin.media.*'], 'permission' => 'media.view'],
                 $content('Banners', 'banners', 'bi-card-image'),
                 ['label' => 'Enlaces y QR', 'icon' => 'bi-qr-code', 'route' => 'admin.redirects.index', 'active' => ['admin.redirects.*'], 'permission' => 'redirects.view'],
+            ],
+        ],
+
+        'soporte' => [
+            'label' => 'Soporte',
+            'icon' => 'bi-chat-left-text',
+            'key' => 's',
+            'badge' => 'support',
+            'items' => [
+                ['label' => 'Mensajes', 'icon' => 'bi-inbox', 'route' => 'admin.support.index', 'active' => ['admin.support.*'], 'permission' => 'support.view'],
             ],
         ],
 

@@ -9,6 +9,10 @@
     $checked = collect(old('permissions', $editing->exists ? $editing->permissions->pluck('name')->all() : []));
 @endphp
 
+@section('heading')
+    <x-admin.page-header title="Roles" :count="$roles->count()" />
+@endsection
+
 @section('toolbar')
     <div class="adm-filters">
         <div class="adm-toolbar-actions ms-auto">
@@ -20,8 +24,6 @@
 @endsection
 
 @section('content')
-    <x-admin.page-header eyebrow="Acceso" title="Roles" :count="$roles->count()" description="Cada rol define qué puede hacer una cuenta en cada módulo. Administrador y Usuario son roles fijos del sistema." />
-
     @if ($errors->has('role'))<div class="alert alert-danger" role="alert">{{ $errors->first('role') }}</div>@endif
 
     <div class="adm-split">
@@ -39,7 +41,7 @@
                                         <a class="adm-row-link" href="{{ route('admin.roles.index', ['sel' => $role->id]) }}">{{ $role->name }}</a>
                                         <span class="adm-row-sub">{{ $role->description ?: 'Rol personalizado' }}</span>
                                     </td>
-                                    <td>{{ $role->permissions->count() }}</td>
+                                    <td data-role-count="{{ $role->id }}">{{ $role->permissions->count() }}</td>
                                     <td>
                                         {{ $counts[$role->id] ?? 0 }}
                                         @if ($role->is_system)<span class="adm-owner-badge ms-1"><i class="bi bi-lock-fill" aria-hidden="true"></i> Sistema</span>@endif
@@ -100,14 +102,17 @@
                 </article>
             @elseif ($selected)
                 @php($granted = $selected->permissions->pluck('name'))
+                @php($toggleable = $selected->name === \App\Models\Role::USER && (auth()->user()->isOwner() || auth()->user()->hasRole(\App\Models\Role::ADMIN)) && auth()->user()->can('roles.update'))
+                @php($restrictedModules = \App\Support\Permissions\PermissionCatalog::restrictedFromReaders())
                 <article class="adm-detail-card">
                     <header class="adm-detail-head">
                         <p class="eyebrow mb-1">{{ $selected->is_system ? 'Rol del sistema' : 'Rol personalizado' }}</p>
                         <h2 class="adm-detail-title">{{ $selected->name }}</h2>
                         @if ($selected->description)<p class="text-secondary mb-0">{{ $selected->description }}</p>@endif
                     </header>
-                    <section class="adm-detail-section">
+                    <section class="adm-detail-section" @if ($toggleable) data-perm-matrix="{{ route('admin.roles.toggle', $selected) }}" data-role-id="{{ $selected->id }}" @endif>
                         <h3>Permisos</h3>
+                        @if ($toggleable)<p class="small text-secondary mb-2">Haz clic en un permiso para activarlo o quitarlo. El cambio se guarda al instante.</p>@endif
                         <div class="adm-table-wrap">
                             <table class="adm-perm-matrix">
                                 <thead><tr><th scope="col">Módulo</th>@foreach ($actions as $label)<th scope="col">{{ $label }}</th>@endforeach</tr></thead>
@@ -116,11 +121,21 @@
                                         <tr>
                                             <th scope="row">{{ $definition['label'] }}</th>
                                             @foreach ($actions as $action => $label)
+                                                @php($permission = $module.'.'.$action)
+                                                @php($isGranted = $granted->contains($permission))
                                                 <td>
                                                     @if (! in_array($action, $definition['actions'], true))
                                                         <span class="adm-perm-cell-off" aria-hidden="true">—</span>
-                                                    @elseif ($granted->contains($module.'.'.$action))
+                                                    @elseif ($toggleable && ! in_array($module, $restrictedModules, true))
+                                                        <button type="button" @class(['adm-perm-toggle', 'is-on' => $isGranted]) data-perm-toggle="{{ $permission }}"
+                                                            aria-pressed="{{ $isGranted ? 'true' : 'false' }}" aria-label="{{ $label }} en {{ $definition['label'] }}"
+                                                            title="{{ $isGranted ? 'Clic para quitar' : 'Clic para activar' }}">
+                                                            <i @class(['bi', 'bi-check-circle-fill adm-perm-yes' => $isGranted, 'bi-x-circle adm-perm-no' => ! $isGranted]) aria-hidden="true"></i>
+                                                        </button>
+                                                    @elseif ($isGranted)
                                                         <i class="bi bi-check-circle-fill adm-perm-yes" aria-label="Permitido"></i>
+                                                    @elseif ($toggleable)
+                                                        <i class="bi bi-lock adm-perm-locked" aria-label="Bloqueado para este rol" title="Bloqueado para este rol"></i>
                                                     @else
                                                         <i class="bi bi-x-circle adm-perm-no" aria-label="No permitido"></i>
                                                     @endif
@@ -135,7 +150,13 @@
                     </section>
                     @if ($selected->is_system)
                         <section class="adm-detail-section">
-                            <p class="adm-lock-note mb-0"><i class="bi bi-lock" aria-hidden="true"></i><span>Rol fijo del sistema: sus permisos los define la aplicación y no se puede editar ni eliminar.</span></p>
+                            <p class="adm-lock-note mb-0"><i class="bi bi-lock" aria-hidden="true"></i><span>
+                                @if ($selected->name === \App\Models\Role::ADMIN)
+                                    Rol fijo del sistema: siempre tiene todos los permisos y no se puede eliminar.
+                                @else
+                                    Rol fijo del sistema: no se puede eliminar. Usuarios y Roles están bloqueados para este rol.
+                                @endif
+                            </span></p>
                         </section>
                     @else
                         <footer class="adm-detail-actions">

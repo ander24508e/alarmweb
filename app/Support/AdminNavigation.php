@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\SupportMessage;
 use Illuminate\Http\Request;
 
 /**
@@ -44,6 +45,7 @@ final class AdminNavigation
                 'label' => $module['label'],
                 'icon' => $module['icon'],
                 'shortcut' => $module['key'] ?? null,
+                'badge' => self::badge($module['badge'] ?? null),
                 'sidebar' => $module['sidebar'] ?? true,
                 'url' => $items[0]['url'],
                 'active' => $active,
@@ -59,6 +61,17 @@ final class AdminNavigation
             'modules' => $modules,
             'current' => $current === null ? null : $modules[$current],
         ];
+    }
+
+    /**
+     * Contador que acompaña al módulo (0 = sin contador).
+     */
+    private static function badge(?string $name): int
+    {
+        return match ($name) {
+            'support' => SupportMessage::query()->unread()->count(),
+            default => 0,
+        };
     }
 
     /**
