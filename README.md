@@ -29,7 +29,7 @@ Incluye portada administrable, información de alarmas comunitarias, páginas in
 
 5. Abre <http://localhost:8080> y entra al panel en <http://localhost:8080/admin/login>.
 
-La cuenta administradora es fija y se crea sola al migrar (`migrate --force` o `migrate:fresh --seed`): usuario `admin@cscm-sd.local`, contraseña `CscmSD-Admin#2026` (definidas en `database/seeders/AdminUserSeeder.php`). Para cargar contenido de demostración solo en local, ejecuta `docker compose -f docker-compose.yml -f compose.local.yaml exec app php artisan db:seed --class=DemoContentSeeder`. El arranque automático nunca publica datos de ejemplo.
+La cuenta administradora es fija y se crea sola al migrar (`migrate --force` o `migrate:fresh --seed`): usuario `admin@cscm-sd.local`, contraseña `CscmSD-Admin#2026` (definidas en `database/seeders/RoleSeeder.php`). Para cargar contenido de demostración solo en local, ejecuta `docker compose -f docker-compose.yml -f compose.local.yaml exec app php artisan db:seed --class=DemoContentSeeder`. El arranque automático nunca publica datos de ejemplo.
 
 ## Desarrollo con Laragon
 
@@ -49,6 +49,19 @@ Para trabajar con Vite en modo observación, usa `npm run dev` en otra terminal.
 ## Administración
 
 - Inicio de sesión: `/admin/login`; no existe registro público.
+
+### Roles y permisos (`spatie/laravel-permission`)
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Administrador** | CRUD completo en todos los módulos, incluidos Usuarios y Roles. |
+| **Usuario** | Solo lectura: ve contenido, multimedia, enlaces y configuración, sin crear, editar ni eliminar. No ve Usuarios ni Roles. |
+
+- **Cuenta fija** (`admin@cscm-sd.local`): administradora, única y protegida. No se puede eliminar, desactivar ni cambiar de rol. Es la única que puede eliminar a otros administradores.
+- **Otros administradores**: los crea cualquier administrador desde **Acceso → Usuarios**. Tienen los mismos permisos que la cuenta fija, pero no pueden eliminar, desactivar, cambiar de rol ni cambiar la contraseña de otro administrador. Nadie puede eliminarse ni quitarse el rol a sí mismo.
+- **Roles personalizados**: se crean en **Acceso → Roles** con la matriz de permisos. Administrador y Usuario son roles del sistema: no se editan ni se eliminan. Un rol con usuarios asignados no se elimina, y nadie puede otorgar permisos que su propia cuenta no tiene.
+- **Catálogo**: los permisos se definen en `config/permissions_catalog.php` (`<módulo>.view|create|update|delete`). El `RoleSeeder` sincroniza la base con ese archivo en cada despliegue (también con `migrate --force` y `migrate:fresh --seed`) y no crea usuarios de prueba.
+- Una cuenta desactivada o sin rol no puede iniciar sesión; si se desactiva con la sesión abierta, se cierra en su siguiente acción.
 - Crea o modifica contenido desde el menú lateral. Los borradores, fechas futuras y elementos en papelera no aparecen en el portal público.
 - La página de Alerta Global acepta solo enlaces HTTPS de tiendas oficiales y un QR PNG que debe cargar el administrador después de verificarlo.
 - Los enlaces cortos se administran en **Enlaces cortos y QR**. Aceptan rutas internas seguras o direcciones HTTPS; no aceptan `/admin`, rutas recursivas, `//` ni enlaces HTTP.
@@ -78,7 +91,7 @@ npm run build
 2. Añade las variables de `.env.example` desde **Environment**. Usa `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://alarmweb.condoresoftware.com`, una `APP_KEY` persistente y contraseñas nuevas. No copies barras invertidas al pegar las variables.
 3. Configura `DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD`. No publiques directamente los puertos de PostgreSQL ni PHP-FPM.
 4. Asocia el dominio al servicio `web`, **puerto 8000** (nginx escucha en ese puerto). Antes, crea en el DNS un registro `A` del dominio hacia la IP del servidor y espera a que **Validate DNS** quede en verde: sin eso Let's Encrypt no emite el certificado. El servicio `web` se une a la red externa `dokploy-network` para que Traefik lo alcance; la base de datos y PHP-FPM quedan solo en la red interna `backend`. Nginx llega a PHP-FPM por el nombre `cscm-sd-app`, único para no chocar con otros proyectos del servidor. Configura `SESSION_SECURE_COOKIE=true` para HTTPS. El endpoint de salud público es `/up`.
-5. Despliega. `deploy/entrypoint.sh` ejecuta `migrate --force`, `SiteSettingsSeeder`, `AdminUserSeeder` y `optimize` antes de iniciar PHP-FPM. La cola y Nginx esperan a que `app` esté listo.
+5. Despliega. `deploy/entrypoint.sh` ejecuta `migrate --force`, `SiteSettingsSeeder`, `RoleSeeder` y `optimize` antes de iniciar PHP-FPM. La cola y Nginx esperan a que `app` esté listo.
 6. Entra con `admin@cscm-sd.local` / `CscmSD-Admin#2026`. El nombre y el correo no se editan desde el panel; la contraseña se puede cambiar desde **Mi cuenta** o con `php artisan admin:password`, y las migraciones posteriores no la sobrescriben. Si la cuenta ya existía con otra contraseña, se conserva: para volver a la fija ejecuta `php artisan admin:password` en la terminal del contenedor `app`. Configura SMTP real para restablecimiento de contraseña y verificación de correo.
 
 En producción no ejecutes `db:seed` completo: también publica ejemplos de demostración. El script de arranque usa solo los dos seeders necesarios y no reemplaza la contraseña de una cuenta existente.

@@ -16,6 +16,9 @@
             };
         }
     @endphp
+    @cannot('settings.update')
+        <div class="alert alert-info d-flex gap-2 align-items-center" role="status"><i class="bi bi-eye" aria-hidden="true"></i> Modo de solo lectura: tu rol puede consultar la configuración, pero no modificarla.</div>
+    @endcannot
     <p class="eyebrow mb-2">Portal institucional</p>
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
         <div><h1 class="h2 fw-bold mb-1">Configuración general</h1><p class="text-secondary mb-0">Actualiza la información que se muestra en el portal público.</p></div>
@@ -49,6 +52,7 @@
         <div class="col-12 col-xl-8 order-2 order-xl-2">
             <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="admin-tabbed-form" data-tabbed-form data-adm-unsaved-guard novalidate>
                 @csrf @method('PUT')
+                <fieldset class="adm-fieldset" @cannot('settings.update') disabled @endcannot>
                 <input type="hidden" name="active_tab" value="{{ $activeSettingsTab }}" data-active-tab-input>
                 <div class="admin-tabbar-wrap">
                     <div class="nav nav-pills admin-tabbar" role="tablist" aria-label="Secciones de configuración institucional">
@@ -108,7 +112,10 @@
                         </div>
                     </section>
                 </div>
+                </fieldset>
+                @can('settings.update')
                 <x-admin.form-actions><button class="btn btn-institutional" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Guardar configuración</button></x-admin.form-actions>
+                @endcan
             </form>
         </div>
     </div>

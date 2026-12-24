@@ -90,21 +90,27 @@
 
     <footer class="adm-detail-actions">
         @if ($item->trashed())
+            @can('content.delete')
             <form method="POST" action="{{ route('admin.content.restore', ['type' => $type, 'id' => $item->id]) }}">
                 @csrf @method('PUT')
                 <button class="btn btn-institutional" type="submit"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar</button>
             </form>
+            @endcan
         @else
+            @can('content.update')
             <a class="btn btn-institutional" href="{{ $editUrl }}" data-detail-edit><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
+            @endcan
             @if ($publicUrl && $isVisible)
                 <a class="btn btn-outline-secondary" href="{{ $publicUrl }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-eye" aria-hidden="true"></i> Vista previa</a>
             @elseif ($publicUrl)
                 <span class="btn btn-outline-secondary disabled" aria-disabled="true" title="Solo el contenido publicado se ve en el portal"><i class="bi bi-eye-slash" aria-hidden="true"></i> No publicado</span>
             @endif
+            @can('content.delete')
             <form method="POST" action="{{ route('admin.content.destroy', ['type' => $type, 'id' => $item->id]) }}" class="ms-auto" data-confirm="«{{ $item->title }}» se enviará a la papelera. Podrás restaurarlo después." data-confirm-title="¿Enviar a la papelera?" data-confirm-button="Enviar a la papelera">
                 @csrf @method('DELETE')
                 <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar</button>
             </form>
+            @endcan
         @endif
     </footer>
 </article>

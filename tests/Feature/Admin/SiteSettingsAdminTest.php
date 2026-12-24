@@ -17,7 +17,7 @@ class SiteSettingsAdminTest extends TestCase
 
         $this->actingAs(User::factory()->create())
             ->get('/admin/configuracion')
-            ->assertForbidden();
+            ->assertRedirect('/admin/login');
     }
 
     public function test_administrator_can_update_institutional_settings(): void
@@ -102,7 +102,7 @@ class SiteSettingsAdminTest extends TestCase
     public function test_administrator_can_reorder_and_hide_homepage_sections(): void
     {
         $this->seed();
-        $admin = User::query()->where('is_admin', true)->sole();
+        $admin = User::query()->where('is_owner', true)->sole();
         $section = \App\Models\PageSection::query()->where('code', 'news')->firstOrFail();
 
         $this->actingAs($admin)

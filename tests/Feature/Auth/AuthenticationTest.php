@@ -52,12 +52,35 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect('/');
     }
 
-    public function test_non_administrator_cannot_access_the_admin_area(): void
+    public function test_account_without_role_is_signed_out_of_the_admin_area(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get('/admin/dashboard');
 
-        $response->assertForbidden();
+        $response->assertRedirect('/admin/login');
+        $this->assertGuest();
+    }
+
+    public function test_accounts_without_role_or_deactivated_cannot_sign_in(): void
+    {
+        $withoutRole = User::factory()->create();
+        $inactive = User::factory()->reader()->inactive()->create();
+
+        $this->post('/admin/login', ['email' => $withoutRole->email, 'password' => 'password']);
+        $this->assertGuest();
+
+        $this->post('/admin/login', ['email' => $inactive->email, 'password' => 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_reader_can_sign_in(): void
+    {
+        $user = User::factory()->reader()->create();
+
+        $this->post('/admin/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($user);
     }
 }

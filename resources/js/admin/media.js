@@ -25,7 +25,9 @@ if (library) {
         field('alt').value = data.alt;
         field('alt-group').hidden = !data.isImage;
         field('update-form').action = data.update;
-        field('destroy-form').action = data.destroy;
+        // Sin permiso de eliminar, el formulario no existe.
+        const destroyForm = field('destroy-form');
+        if (destroyForm) destroyForm.action = data.destroy;
         field('download').href = data.url;
 
         const preview = field('preview');

@@ -15,7 +15,7 @@ if [ "${1:-}" = "php-fpm" ]; then
     php artisan config:clear --no-interaction
     php artisan migrate --force --no-interaction
     php artisan db:seed --class=SiteSettingsSeeder --force --no-interaction
-    php artisan db:seed --class=AdminUserSeeder --force --no-interaction
+    php artisan db:seed --class=RoleSeeder --force --no-interaction
     php artisan optimize --no-interaction
 
     chown -R www-data:www-data storage bootstrap/cache

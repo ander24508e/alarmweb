@@ -36,7 +36,9 @@
                 <button type="button" class="active" data-adm-media-view="grid" aria-pressed="true" title="Cuadrícula"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="visually-hidden">Cuadrícula</span></button>
                 <button type="button" data-adm-media-view="list" aria-pressed="false" title="Lista"><i class="bi bi-list-ul" aria-hidden="true"></i><span class="visually-hidden">Lista</span></button>
             </div>
+            @can('media.create')
             <button class="btn btn-light" type="button" data-bs-toggle="modal" data-bs-target="#mediaUpload" data-shortcut="create"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Subir archivo <kbd class="adm-kbd-inline">N</kbd></button>
+            @endcan
         </div>
     </form>
 @endsection
@@ -89,7 +91,9 @@
             @else
                 <div class="adm-list">
                     <x-admin.empty-state icon="bi-images" title="Todavía no hay archivos en la biblioteca.">Sube imágenes JPG, PNG o WebP y documentos PDF.
+                        @can('media.create')
                         <x-slot:actions><button class="btn btn-institutional btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#mediaUpload">Subir el primer archivo</button></x-slot:actions>
+                        @endcan
                     </x-admin.empty-state>
                 </div>
             @endif
@@ -120,20 +124,26 @@
                     <form method="POST" action="{{ $current['update'] }}" class="adm-detail-section vstack gap-2" data-field="update-form" data-adm-unsaved-guard>
                         @csrf @method('PUT')
                         <h3>Descripción</h3>
+                        <fieldset class="vstack gap-2" @cannot('media.update') disabled @endcannot>
                         <div><label class="form-label" for="media_title">Título</label><input class="form-control" id="media_title" name="title" value="{{ old('title', $current['title']) }}" maxlength="180" required data-field="title"></div>
                         <div data-field="alt-group" @unless ($current['isImage']) hidden @endunless><label class="form-label" for="media_alt">Texto alternativo</label><input class="form-control" id="media_alt" name="alt_text" value="{{ old('alt_text', $current['alt']) }}" maxlength="255" data-field="alt"><div class="form-text">Describe la imagen para personas que usan lectores de pantalla.</div></div>
+                        </fieldset>
+                        @can('media.update')
                         <div class="d-flex flex-wrap align-items-center gap-2 pt-1">
                             <span class="adm-unsaved-hint me-auto" data-adm-unsaved-hint hidden><i class="bi bi-circle-fill" aria-hidden="true"></i> Cambios sin guardar</span>
                             <button class="btn btn-institutional ms-auto" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Guardar descripción</button>
                         </div>
+                        @endcan
                     </form>
                     <footer class="adm-detail-actions">
                         <a class="btn btn-outline-secondary" href="{{ $current['url'] }}" download data-field="download"><i class="bi bi-download" aria-hidden="true"></i> Descargar</a>
+                        @can('media.delete')
                         <form method="POST" action="{{ $current['destroy'] }}" class="ms-auto" data-field="destroy-form" data-confirm="El archivo se eliminará de la biblioteca. Si está en uso, el sistema no permitirá eliminarlo." data-confirm-title="¿Eliminar este archivo?" data-confirm-button="Eliminar archivo">
                             @csrf @method('DELETE')
                             <input type="hidden" name="active_tab" value="library">
                             <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar archivo</button>
                         </form>
+                        @endcan
                     </footer>
                 </article>
             @else
@@ -142,6 +152,7 @@
         </x-admin.detail-panel>
     </div>
 
+    @can('media.create')
     {{-- Carga de archivos: arrastrar y soltar con barra de progreso (también funciona sin JavaScript). --}}
     <div class="modal fade" id="mediaUpload" tabindex="-1" aria-labelledby="mediaUploadTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -174,4 +185,5 @@
             </form>
         </div>
     </div>
+    @endcan
 @endsection

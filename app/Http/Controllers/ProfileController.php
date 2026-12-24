@@ -9,8 +9,8 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
- * La cuenta administradora es fija (config/admin.php): desde el panel
- * solo se puede cambiar la contraseña.
+ * "Mi cuenta": cada usuario cambia aquí su propia contraseña. El nombre,
+ * el correo y el rol los gestiona un administrador desde Usuarios.
  */
 class ProfileController extends Controller
 {

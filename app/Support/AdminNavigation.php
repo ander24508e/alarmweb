@@ -6,7 +6,8 @@ use Illuminate\Http\Request;
 
 /**
  * Resuelve config/admin-navigation.php para la petición actual: URL de cada
- * elemento, elemento activo y módulo activo.
+ * elemento, elemento activo y módulo activo. Oculta lo que el usuario no
+ * tiene permiso para ver.
  */
 final class AdminNavigation
 {
@@ -19,12 +20,22 @@ final class AdminNavigation
         $current = null;
 
         foreach (config('admin-navigation.modules', []) as $key => $module) {
+            // Solo los elementos que el usuario puede ver.
+            $visible = array_values(array_filter(
+                $module['items'],
+                fn (array $item): bool => ! isset($item['permission']) || (bool) $request->user()?->can($item['permission']),
+            ));
+
+            if ($visible === []) {
+                continue;
+            }
+
             $items = array_map(fn (array $item): array => [
                 'label' => $item['label'],
                 'icon' => $item['icon'] ?? null,
                 'url' => route($item['route'], $item['params'] ?? []),
                 'active' => self::matches($request, $item),
-            ], $module['items']);
+            ], $visible);
 
             $active = in_array(true, array_column($items, 'active'), true);
 

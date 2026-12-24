@@ -32,9 +32,12 @@ if (container && panel) {
         field('destination').textContent = data.destination;
         field('description').textContent = data.description || '—';
         field('updated').textContent = data.updated;
-        field('edit').href = data.edit;
+        // Sin permiso de editar o eliminar, esos botones no existen.
+        const edit = field('edit');
+        if (edit) edit.href = data.edit;
         field('open').href = data.shortUrl;
-        field('destroy-form').action = data.destroy;
+        const destroyForm = field('destroy-form');
+        if (destroyForm) destroyForm.action = data.destroy;
         const uploaded = field('qr-uploaded');
         uploaded.hidden = !data.qr;
         if (data.qr) uploaded.href = data.qr;
@@ -74,7 +77,7 @@ if (container && panel) {
         const index = all.findIndex((row) => row.classList.contains('is-selected'));
         if (['ArrowDown', 'j'].includes(event.key)) { event.preventDefault(); select(all[Math.min(index + 1, all.length - 1)], { focus: true }); }
         if (['ArrowUp', 'k'].includes(event.key)) { event.preventDefault(); select(all[Math.max(index - 1, 0)], { focus: true }); }
-        if (['Enter', 'e'].includes(event.key) && index >= 0) { event.preventDefault(); window.location.assign(all[index].dataset.editUrl); }
+        if (['Enter', 'e'].includes(event.key) && index >= 0 && all[index].dataset.editUrl) { event.preventDefault(); window.location.assign(all[index].dataset.editUrl); }
     });
 
     const selected = container.querySelector('[data-adm-link].is-selected') ?? rows()[0];

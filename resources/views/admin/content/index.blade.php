@@ -19,9 +19,13 @@
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
             @if ($singleOffering)
+                @can('content.update')
                 <a class="btn btn-light" href="{{ route('admin.content.edit', ['type' => $contentType->value, 'id' => $singleOffering->id]) }}" data-shortcut="create"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar ficha del programa</a>
+                @endcan
             @else
+                @can('content.create')
                 <a class="btn btn-light" href="{{ $createUrl }}" data-shortcut="create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Crear {{ $singular }} <kbd class="adm-kbd-inline">N</kbd></a>
+                @endcan
             @endif
         </div>
     </form>

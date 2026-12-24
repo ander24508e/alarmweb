@@ -17,7 +17,7 @@ class ContentAdminTest extends TestCase
 
         $this->actingAs(User::factory()->create())
             ->get('/admin/contenido/news')
-            ->assertForbidden();
+            ->assertRedirect('/admin/login');
     }
 
     public function test_administrator_can_publish_content_and_it_appears_on_the_public_site(): void

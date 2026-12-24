@@ -26,7 +26,9 @@
         <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\RedirectAdminController::STATES" :selected="$state" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
+            @can('redirects.create')
             <a class="btn btn-light" href="{{ route('admin.redirects.index', ['nuevo' => 1]) }}" data-shortcut="create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo enlace <kbd class="adm-kbd-inline">N</kbd></a>
+            @endcan
         </div>
     </form>
 @endsection
@@ -45,7 +47,7 @@
                             <tbody>
                                 @foreach ($items as $item)
                                     @php($isSelected = ! $showForm && $selected && $selected->id === $item->id || ($editing->exists && $editing->id === $item->id))
-                                    <tr @class(['adm-row', 'is-selected' => $isSelected]) data-adm-link='@json($linkData($item))' data-edit-url="{{ route('admin.redirects.index', ['edit' => $item->id]) }}" @if ($isSelected) aria-current="true" @endif>
+                                    <tr @class(['adm-row', 'is-selected' => $isSelected]) data-adm-link='@json($linkData($item))' @can('redirects.update') data-edit-url="{{ route('admin.redirects.index', ['edit' => $item->id]) }}" @endcan @if ($isSelected) aria-current="true" @endif>
                                         <td class="adm-row-main">
                                             <a class="adm-row-link" href="{{ request()->fullUrlWithQuery(['sel' => $item->id, 'edit' => null, 'nuevo' => null]) }}">/r/{{ $item->slug }}</a>
                                             @if ($item->description)<span class="adm-row-sub">{{ $item->description }}</span>@endif
@@ -63,7 +65,7 @@
                         <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.redirects.index') }}">Limpiar filtros</a></x-slot:actions>
                     </x-admin.empty-state>
                 @else
-                    <x-admin.empty-state icon="bi-link-45deg" title="No hay enlaces cortos todavía.">Crea el primero con el formulario.</x-admin.empty-state>
+                    <x-admin.empty-state icon="bi-link-45deg" title="No hay enlaces cortos todavía.">@can('redirects.create') Crea el primero con el formulario. @else Todavía no se ha creado ninguno. @endcan</x-admin.empty-state>
                 @endif
             </div>
         </section>
@@ -123,13 +125,17 @@
                         </dl>
                     </section>
                     <footer class="adm-detail-actions">
+                        @can('redirects.update')
                         <a class="btn btn-institutional" href="{{ $current['edit'] }}" data-field="edit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
+                        @endcan
                         <a class="btn btn-outline-secondary" href="{{ $current['shortUrl'] }}" target="_blank" rel="noopener noreferrer" data-field="open"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Probar enlace</a>
+                        @can('redirects.delete')
                         <form method="POST" action="{{ $current['destroy'] }}" class="ms-auto" data-field="destroy-form" data-confirm="El enlace dejará de funcionar y los QR impresos que apunten a él mostrarán un error." data-confirm-title="¿Eliminar este enlace?" data-confirm-button="Eliminar enlace">
                             @csrf @method('DELETE')
                             <input type="hidden" name="active_tab" value="links">
                             <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar</button>
                         </form>
+                        @endcan
                     </footer>
                 </article>
             @else

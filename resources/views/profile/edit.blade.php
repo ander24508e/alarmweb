@@ -8,11 +8,12 @@
     <div class="row g-4">
         <div class="col-12 col-xl-6">
             <section class="admin-card h-100">
-                <h2 class="h5 fw-bold">Datos del administrador</h2>
-                <p class="text-secondary small">Cuenta administrativa fija del portal. El nombre y el correo no se pueden modificar.</p>
+                <h2 class="h5 fw-bold">Datos de la cuenta</h2>
+                <p class="text-secondary small">{{ $user->isOwner() ? 'Cuenta administrativa fija del portal. El nombre y el correo no se pueden modificar.' : 'El nombre, el correo y el rol los gestiona un administrador desde Usuarios.' }}</p>
                 <dl class="vstack gap-3 mb-0">
                     <div><dt class="form-label mb-1">Nombre</dt><dd class="form-control bg-light mb-0">{{ $user->name }}</dd></div>
                     <div><dt class="form-label mb-1">Correo electrónico</dt><dd class="form-control bg-light mb-0">{{ $user->email }}</dd></div>
+                    <div><dt class="form-label mb-1">Rol</dt><dd class="form-control bg-light mb-0">{{ $user->roleLabel() }}{{ $user->isOwner() ? ' · Cuenta principal' : '' }}</dd></div>
                 </dl>
             </section>
         </div>

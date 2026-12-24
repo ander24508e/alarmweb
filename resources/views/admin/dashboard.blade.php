@@ -12,7 +12,9 @@
 @section('content')
     <x-admin.page-header eyebrow="Panel administrativo" :title="'Hola, '.auth()->user()->name" description="Resumen del contenido público del Consejo de Seguridad Ciudadana Municipal.">
         <x-slot:actions>
+            @can('content.create')
             <a class="btn btn-institutional" href="{{ route('admin.content.create', ['type' => 'news']) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva noticia</a>
+            @endcan
             <a class="btn btn-outline-secondary" href="{{ route('home') }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver portal público</a>
         </x-slot:actions>
     </x-admin.page-header>
@@ -85,7 +87,9 @@
         <section class="admin-card adm-dash-upcoming" aria-labelledby="dash-upcoming-title" id="proximos">
             <div class="adm-card-head">
                 <h2 class="h5 mb-0" id="dash-upcoming-title">Próximas capacitaciones</h2>
+                @can('content.create')
                 <a class="adm-card-head-link" href="{{ route('admin.content.create', ['type' => 'trainings']) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Programar</a>
+                @endcan
             </div>
             @if ($upcomingTrainings->isNotEmpty())
                 <ul class="adm-events">

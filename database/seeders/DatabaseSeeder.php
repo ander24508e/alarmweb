@@ -14,8 +14,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Cuenta administrativa fija: datos en config/admin.php.
-        $this->call(AdminUserSeeder::class);
+        // Permisos, roles y cuenta administradora fija.
+        $this->call(RoleSeeder::class);
         $this->call(SiteSettingsSeeder::class);
         $this->call(DemoContentSeeder::class);
     }

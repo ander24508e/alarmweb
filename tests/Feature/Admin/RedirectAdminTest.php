@@ -64,6 +64,6 @@ class RedirectAdminTest extends TestCase
 
         $this->actingAs(User::factory()->create())
             ->get('/admin/redirecciones')
-            ->assertForbidden();
+            ->assertRedirect('/admin/login');
     }
 }

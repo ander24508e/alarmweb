@@ -14,7 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
         $middleware->alias([
-            'administrator' => \App\Http\Middleware\EnsureAdministrator::class,
+            'panel' => \App\Http\Middleware\EnsurePanelAccess::class,
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
         ]);
 
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);

@@ -20,7 +20,7 @@ class MediaLibraryAdminTest extends TestCase
 
         $this->actingAs(User::factory()->create())
             ->get('/admin/multimedia')
-            ->assertForbidden();
+            ->assertRedirect('/admin/login');
     }
 
     public function test_administrator_can_upload_an_image_with_alt_text(): void

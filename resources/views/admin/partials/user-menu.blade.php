@@ -10,6 +10,7 @@
         <div class="adm-user-menu-head">
             <strong>{{ $admin->name }}</strong>
             <span>{{ $admin->email }}</span>
+            <span class="adm-user-role"><i class="bi bi-shield-check" aria-hidden="true"></i> {{ $admin->roleLabel() }}</span>
         </div>
         <a class="dropdown-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}" href="{{ route('profile.edit') }}"><i class="bi bi-person-lock" aria-hidden="true"></i> Mi cuenta</a>
         <a class="dropdown-item" href="{{ route('home') }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-globe2" aria-hidden="true"></i> Ver portal público</a>

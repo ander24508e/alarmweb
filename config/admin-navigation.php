@@ -13,6 +13,8 @@
 |   - params: parámetros de la ruta; también deben coincidir para marcarlo
 |             como activo (por ejemplo, el tipo de contenido).
 |   - active: patrones de rutas (routeIs) que lo marcan como activo.
+|   - permission: permiso necesario para verlo (config/permissions_catalog.php).
+|               Un módulo sin elementos visibles no se muestra.
 |
 | 'sidebar' => false oculta el módulo del menú lateral (Mi cuenta vive en
 | el menú del usuario, en el encabezado).
@@ -25,6 +27,7 @@ $content = fn (string $label, string $type, string $icon): array => [
     'route' => 'admin.content.index',
     'params' => ['type' => $type],
     'active' => ['admin.content.*'],
+    'permission' => 'content.view',
 ];
 
 return [
@@ -69,9 +72,9 @@ return [
             'key' => 'm',
             'items' => [
                 $content('Galería', 'gallery', 'bi-images'),
-                ['label' => 'Multimedia', 'icon' => 'bi-folder2-open', 'route' => 'admin.media.index', 'active' => ['admin.media.*']],
+                ['label' => 'Multimedia', 'icon' => 'bi-folder2-open', 'route' => 'admin.media.index', 'active' => ['admin.media.*'], 'permission' => 'media.view'],
                 $content('Banners', 'banners', 'bi-card-image'),
-                ['label' => 'Enlaces y QR', 'icon' => 'bi-qr-code', 'route' => 'admin.redirects.index', 'active' => ['admin.redirects.*']],
+                ['label' => 'Enlaces y QR', 'icon' => 'bi-qr-code', 'route' => 'admin.redirects.index', 'active' => ['admin.redirects.*'], 'permission' => 'redirects.view'],
             ],
         ],
 
@@ -80,8 +83,18 @@ return [
             'icon' => 'bi-gear',
             'key' => 'c',
             'items' => [
-                ['label' => 'Información general', 'icon' => 'bi-building', 'route' => 'admin.settings.edit', 'active' => ['admin.settings.edit']],
-                ['label' => 'Apariencia', 'icon' => 'bi-palette', 'route' => 'admin.settings.appearance', 'active' => ['admin.settings.appearance']],
+                ['label' => 'Información general', 'icon' => 'bi-building', 'route' => 'admin.settings.edit', 'active' => ['admin.settings.edit'], 'permission' => 'settings.view'],
+                ['label' => 'Apariencia', 'icon' => 'bi-palette', 'route' => 'admin.settings.appearance', 'active' => ['admin.settings.appearance'], 'permission' => 'settings.view'],
+            ],
+        ],
+
+        'acceso' => [
+            'label' => 'Acceso',
+            'icon' => 'bi-people',
+            'key' => 'u',
+            'items' => [
+                ['label' => 'Usuarios', 'icon' => 'bi-person-badge', 'route' => 'admin.users.index', 'active' => ['admin.users.*'], 'permission' => 'users.view'],
+                ['label' => 'Roles', 'icon' => 'bi-shield-lock', 'route' => 'admin.roles.index', 'active' => ['admin.roles.*'], 'permission' => 'roles.view'],
             ],
         ],
 

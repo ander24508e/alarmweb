@@ -10,13 +10,23 @@ class AdminNavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_sidebar_shows_five_modules(): void
+    public function test_sidebar_shows_six_modules_to_administrators(): void
     {
         $response = $this->actingAs(User::factory()->admin()->create())->get('/admin/dashboard');
 
         $response->assertOk();
+        $this->assertSame(6, preg_match_all('/<a class="adm-sidebar-link[ "]/', $response->getContent()));
+        $response->assertSeeInOrder(['Resumen', 'Alarmas', 'Publicaciones', 'Recursos', 'Configuración', 'Acceso']);
+    }
+
+    public function test_readers_do_not_see_the_access_module_or_create_actions(): void
+    {
+        $response = $this->actingAs(User::factory()->reader()->create())->get('/admin/dashboard');
+
+        $response->assertOk();
         $this->assertSame(5, preg_match_all('/<a class="adm-sidebar-link[ "]/', $response->getContent()));
-        $response->assertSeeInOrder(['Resumen', 'Alarmas', 'Publicaciones', 'Recursos', 'Configuración']);
+        $response->assertDontSee(route('admin.users.index'), false);
+        $response->assertDontSee(route('admin.content.create', ['type' => 'news']), false);
     }
 
     public function test_content_type_marks_its_module_and_submenu_item_as_active(): void

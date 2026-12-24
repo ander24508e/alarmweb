@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\User;
+use App\Support\Permissions\PermissionCatalog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -43,10 +45,44 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * Cuenta fija del sistema (única): acceso total y protegida.
+     */
+    public function owner(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_owner' => true])
+            ->withRole(Role::ADMIN);
+    }
+
+    /**
+     * Administrador: todos los permisos (CRUD).
+     */
     public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'is_admin' => true,
-        ]);
+        return $this->withRole(Role::ADMIN);
+    }
+
+    /**
+     * Usuario: solo lectura.
+     */
+    public function reader(): static
+    {
+        return $this->withRole(Role::USER);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => ['active' => false]);
+    }
+
+    public function withRole(string $role): static
+    {
+        return $this->afterCreating(function (User $user) use ($role): void {
+            if (! Role::query()->where('name', $role)->exists()) {
+                PermissionCatalog::sync();
+            }
+
+            $user->assignRole($role);
+        });
     }
 }

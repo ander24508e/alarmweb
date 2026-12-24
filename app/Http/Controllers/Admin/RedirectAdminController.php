@@ -19,6 +19,7 @@ class RedirectAdminController extends Controller
         $editing = $request->integer('edit')
             ? Redirect::query()->findOrFail($request->integer('edit'))
             : new Redirect(['is_active' => true]);
+        abort_if($editing->exists && $request->user()->cannot('redirects.update'), 403);
 
         $search = mb_substr(trim((string) $request->query('q', '')), 0, 100);
         $state = array_key_exists((string) $request->query('estado'), self::STATES) ? (string) $request->query('estado') : '';
@@ -46,7 +47,8 @@ class RedirectAdminController extends Controller
             'editing' => $editing,
             'selected' => $editing->exists ? $editing : ($selected ?? $items->first()),
             // El formulario se muestra al crear, al editar o si hubo errores de validación.
-            'showForm' => $editing->exists || $request->boolean('nuevo') || session()->has('errors') || Redirect::query()->doesntExist(),
+            'showForm' => $editing->exists || ($request->user()->can('redirects.create')
+                && ($request->boolean('nuevo') || session()->has('errors') || Redirect::query()->doesntExist())),
             'search' => $search,
             'state' => $state,
             'total' => Redirect::query()->count(),

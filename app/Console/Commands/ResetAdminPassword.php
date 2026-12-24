@@ -15,10 +15,10 @@ class ResetAdminPassword extends Command
 
     public function handle(): int
     {
-        $admin = User::query()->where('is_admin', true)->first();
+        $admin = User::query()->where('is_owner', true)->first();
 
         if ($admin === null) {
-            $this->components->error('No existe la cuenta administradora. Ejecuta: php artisan db:seed --class=AdminUserSeeder');
+            $this->components->error('No existe la cuenta administradora. Ejecuta: php artisan db:seed --class=RoleSeeder');
 
             return self::FAILURE;
         }

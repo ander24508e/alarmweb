@@ -42,7 +42,13 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password') + ['is_admin' => true], $this->boolean('remember'))) {
+        // Solo cuentas activas con un rol (o la cuenta fija) pueden iniciar sesión.
+        $credentials = $this->only('email', 'password') + [
+            'active' => true,
+            fn ($query) => $query->where(fn ($q) => $q->where('is_owner', true)->orWhereHas('roles')),
+        ];
+
+        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
