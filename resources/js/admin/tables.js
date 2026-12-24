@@ -192,6 +192,8 @@ if (split) {
         filters.addEventListener('change', (event) => {
             if (event.target.matches('select')) loadList(filtersUrl());
         });
+        // Selectores del panel de filtros (fuera del formulario, ver filters.js).
+        filters.addEventListener('adm:filters-change', () => loadList(filtersUrl()));
         filters.addEventListener('submit', (event) => {
             event.preventDefault();
             clearTimeout(debounce);

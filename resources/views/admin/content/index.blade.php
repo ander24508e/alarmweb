@@ -16,7 +16,7 @@
 @endsection
 
 @section('toolbar')
-    <form class="adm-filters" method="GET" action="{{ route('admin.content.index', ['type' => $contentType->value]) }}" role="search" aria-label="Filtrar {{ mb_strtolower($contentType->label()) }}" data-adm-filters data-adm-list-target="#contentList">
+    <form class="adm-filters" id="admFilterForm" method="GET" action="{{ route('admin.content.index', ['type' => $contentType->value]) }}" role="search" aria-label="Filtrar {{ mb_strtolower($contentType->label()) }}" data-adm-filters data-adm-list-target="#contentList">
         <x-admin.search-field :value="$filters['q']" placeholder="Buscar por título, dirección o categoría…" label="Buscar {{ mb_strtolower($contentType->label()) }}" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
@@ -31,12 +31,15 @@
                 @endcan
             @endif
         </div>
-        <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.content.index', array_filter(['type' => $contentType->value, 'q' => $filters['q']]))" :active="$activeFilters">
-            <x-admin.toolbar-select name="filter" label="Estado" :options="$filterOptions" :selected="$filters['filter']" />
-            <x-admin.toolbar-select name="periodo" label="Modificación" :options="\App\Http\Controllers\Admin\ContentAdminController::PERIODS" :selected="$filters['periodo']" />
-            <x-admin.toolbar-select name="orden" label="Orden" :options="$sortOptions" :selected="$filters['orden']" />
-        </x-admin.filter-drawer>
     </form>
+@endsection
+
+@section('filters')
+    <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.content.index', array_filter(['type' => $contentType->value, 'q' => $filters['q']]))" :active="$activeFilters">
+        <x-admin.toolbar-select form="admFilterForm" name="filter" label="Estado" :options="$filterOptions" :selected="$filters['filter']" />
+        <x-admin.toolbar-select form="admFilterForm" name="periodo" label="Modificación" :options="\App\Http\Controllers\Admin\ContentAdminController::PERIODS" :selected="$filters['periodo']" />
+        <x-admin.toolbar-select form="admFilterForm" name="orden" label="Orden" :options="$sortOptions" :selected="$filters['orden']" />
+    </x-admin.filter-drawer>
 @endsection
 
 @section('content')

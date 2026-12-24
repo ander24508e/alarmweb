@@ -232,32 +232,61 @@ a.adm-detail-media:hover img { transform: scale(1.015); }
 .adm-filter-chevron { font-size: .75rem; transition: transform .25s ease; }
 .adm-filter-toggle.is-open .adm-filter-chevron { transform: rotate(180deg); }
 
-.adm-filter-drawer { flex: 0 0 100%; order: 10; min-width: 0; }
-.adm-filter-drawer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; min-height: 0; margin: 0 -.25rem; padding: .55rem .25rem .25rem; }
-.adm-filter-drawer-fields { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: .6rem; min-width: 0; }
-.adm-filter-clear { display: inline-flex; align-items: center; gap: .35rem; margin-left: auto; color: rgba(255, 255, 255, .85); font-size: .8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
-.adm-filter-clear:hover { color: #fff; text-decoration: underline; text-underline-offset: .2em; }
+.adm-filter-drawer { position: relative; z-index: 1; min-width: 0; }
+.adm-filter-drawer-inner { min-height: 0; }
+.adm-filter-drawer-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    padding: .85rem 1.25rem .75rem;
+    border-bottom: 1px solid var(--adm-border);
+    background: #fff;
+    box-shadow: 0 6px 14px -12px rgba(0, 30, 75, .45);
+}
+
+/* Selectores sobre fondo claro (en la barra azul son blancos sobre azul). */
+.adm-filter-drawer .adm-toolbar-label { color: var(--adm-muted); background: #fff; }
+.adm-filter-drawer .form-select {
+    min-height: 36px;
+    height: 36px;
+    padding-top: .3rem;
+    padding-bottom: .3rem;
+    border: 1px solid var(--adm-border-strong);
+    border-radius: 4px;
+    color: var(--adm-ink);
+    background-color: #fff;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+.adm-filter-drawer .form-select:hover { border-color: var(--adm-primary); }
+.adm-filter-drawer .form-select:focus { border-color: var(--adm-accent); box-shadow: 0 0 0 3px rgba(63, 188, 241, .3); }
+
+.adm-filter-clear { display: inline-flex; align-items: center; gap: .35rem; color: var(--adm-primary); font-size: .8125rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.adm-filter-clear:hover { text-decoration: underline; text-underline-offset: .2em; }
 .adm-filter-clear[hidden] { display: none; }
 
+/* Animación: la franja baja desde la barra (arranca cerrada). */
 .adm-js .adm-filter-drawer {
     display: grid;
     grid-template-rows: 0fr;
-    margin-top: -.6rem;
     opacity: 0;
     visibility: hidden;
-    transition: grid-template-rows .28s ease, margin-top .28s ease, opacity .2s ease, visibility 0s linear .28s;
+    transition: grid-template-rows .28s ease, opacity .2s ease, visibility 0s linear .28s;
 }
 .adm-js .adm-filter-drawer-inner { overflow: hidden; }
+.adm-js .adm-filter-drawer-body { transform: translateY(-.5rem); transition: transform .28s ease; }
 .adm-filters-open .adm-filter-drawer {
     grid-template-rows: 1fr;
-    margin-top: 0;
     opacity: 1;
     visibility: visible;
-    transition: grid-template-rows .28s ease, margin-top .28s ease, opacity .25s ease .05s, visibility 0s;
+    transition: grid-template-rows .28s ease, opacity .25s ease .05s, visibility 0s;
 }
+.adm-filters-open .adm-filter-drawer-body { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-    .adm-js .adm-filter-drawer, .adm-filters-open .adm-filter-drawer, .adm-filter-chevron { transition: none; }
+    .adm-js .adm-filter-drawer, .adm-filters-open .adm-filter-drawer, .adm-js .adm-filter-drawer-body, .adm-filter-chevron { transition: none; }
 }
 
 /* ---- Pantallas medianas y pequeñas ------------------------------------- */
@@ -276,7 +305,8 @@ a.adm-detail-media:hover img { transform: scale(1.015); }
     .adm-toolbar-actions { width: 100%; }
     .adm-toolbar-actions .btn { flex: 1 1 auto; }
     .adm-toolbar-actions .adm-filter-toggle { flex: 0 0 auto; }
-    .adm-filter-clear { margin-left: 0; }
+    .adm-filter-drawer-body { justify-content: stretch; padding: .85rem 1rem .75rem; }
+    .adm-filter-drawer .adm-toolbar-field { flex: 1 1 calc(50% - .75rem); }
     .adm-table thead th:nth-child(3), .adm-table td.adm-row-date { display: none; }
     .adm-row-sub { max-width: 14rem; }
 }

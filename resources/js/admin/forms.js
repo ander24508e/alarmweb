@@ -198,6 +198,8 @@ document.querySelectorAll('form[data-adm-autosubmit]').forEach((form) => {
         form.requestSubmit();
     };
     form.addEventListener('change', (event) => { if (event.target.matches('select')) submit(false); });
+    // Selectores del panel de filtros (fuera del formulario, ver filters.js).
+    form.addEventListener('adm:filters-change', () => submit(false));
     form.addEventListener('input', (event) => {
         if (!event.target.matches('[data-adm-search]')) return;
         clearTimeout(debounce);

@@ -32,6 +32,9 @@
                 </div>
             @endif
 
+            {{-- Panel de filtros: franja propia debajo de la barra (x-admin.filter-drawer). --}}
+            @yield('filters')
+
             <main class="adm-main" id="admin-main" tabindex="-1">
                 @yield('content')
             </main>

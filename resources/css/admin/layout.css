@@ -103,6 +103,23 @@
     background: var(--adm-toolbar-bg);
 }
 
+/* Distribución simétrica en pantallas medianas y grandes: título a la
+   izquierda, buscador al centro y acciones a la derecha, en tres columnas
+   iguales. El formulario de filtros se «disuelve» (display: contents) para
+   que el buscador y las acciones ocupen su propia columna. */
+@media (min-width: 768px) {
+    .adm-toolbar:has(> .adm-toolbar-heading) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(16rem, 30rem) minmax(0, 1fr);
+        align-items: center;
+    }
+    .adm-toolbar:has(> .adm-toolbar-heading) > .adm-filters { display: contents; }
+    .adm-toolbar:has(> .adm-toolbar-heading) .adm-toolbar-heading { grid-column: 1; justify-self: start; max-width: 100%; margin: 0; padding: 0; border: 0; }
+    .adm-toolbar:has(> .adm-toolbar-heading) .adm-search { grid-column: 2; width: 100%; max-width: none; }
+    .adm-toolbar:has(> .adm-toolbar-heading) .adm-toolbar-actions { grid-column: 3; justify-self: end; margin-left: 0; }
+    .adm-toolbar:has(> .adm-toolbar-heading) noscript { grid-column: 2; }
+}
+
 /* Título de la página: a la izquierda del buscador. */
 .adm-toolbar-heading {
     display: flex;
