@@ -1,4 +1,5 @@
 import 'bootstrap';
+import './password-toggle';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

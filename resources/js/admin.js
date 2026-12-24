@@ -9,3 +9,4 @@ import './admin/tables';
 import './admin/dashboard';
 import './admin/media';
 import './admin/redirects';
+import './password-toggle';
