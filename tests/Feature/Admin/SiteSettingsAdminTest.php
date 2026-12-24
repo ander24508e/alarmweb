@@ -38,13 +38,13 @@ class SiteSettingsAdminTest extends TestCase
         ]);
     }
 
-    public function test_external_contact_links_must_use_https(): void
+    public function test_location_map_only_accepts_google_maps_embeds(): void
     {
         $this->actingAs(User::factory()->admin()->create())
             ->put('/admin/configuracion', $this->validSettings([
-                'location_url' => 'http://example.org/mapa',
+                'map_embed' => '<iframe src="https://example.org/mapa"></iframe>',
             ]))
-            ->assertSessionHasErrors('location_url');
+            ->assertSessionHasErrors('map_embed');
     }
 
     public function test_homepage_cta_cannot_use_protocol_relative_or_admin_destinations(): void
@@ -131,8 +131,7 @@ class SiteSettingsAdminTest extends TestCase
             'email' => 'contacto@example.gob.ec',
             'address' => 'Santo Domingo, Ecuador',
             'office_hours' => 'Lunes a viernes, 08:00 a 17:00',
-            'location_url' => 'https://maps.example.org',
-            'preregistration_url' => 'https://forms.example.org',
+            'map_embed' => '<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12" width="600" height="450"></iframe>',
             'hero_title' => 'Una ciudad más segura',
             'hero_description' => 'Prevención y participación ciudadana.',
             'hero_cta_label' => 'Conoce el programa',

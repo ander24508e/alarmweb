@@ -93,9 +93,7 @@
                 </div>
             @elseif ($hasFilters)
                 <div class="adm-list">
-                    <x-admin.empty-state icon="bi-search" title="Sin resultados">No hay archivos que coincidan con la búsqueda.
-                        <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.media.index') }}">Limpiar filtros</a></x-slot:actions>
-                    </x-admin.empty-state>
+                    <x-admin.no-results>No hay archivos que coincidan con la búsqueda.</x-admin.no-results>
                 </div>
             @else
                 <div class="adm-list">

@@ -288,3 +288,8 @@ a.admin-card:hover { border-color: rgba(var(--adm-primary-rgb), .45); box-shadow
 }
 .empty-content i { color: var(--adm-accent); font-size: 2rem; }
 .empty-content p { max-width: 40rem; margin: 0; }
+
+/* Configuración → Contacto: vista previa del mapa incrustado. */
+.settings-map-preview { overflow: hidden; aspect-ratio: 16 / 7; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-sm, 8px); background: var(--adm-bg); }
+.settings-map-preview[hidden] { display: none; }
+.settings-map-preview iframe { display: block; width: 100%; height: 100%; border: 0; }

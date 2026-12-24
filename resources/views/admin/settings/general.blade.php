@@ -18,7 +18,7 @@
         if (! in_array($activeSettingsTab, $settingsTabs, true)) {
             $activeSettingsTab = match (true) {
                 $errors->hasAny(['hero_title', 'hero_description', 'hero_cta_label', 'hero_cta_url']) => 'homepage',
-                $errors->hasAny(['phone', 'whatsapp', 'email', 'office_hours', 'address', 'location_url', 'preregistration_url', 'contact_is_verified']) => 'contact',
+                $errors->hasAny(['phone', 'whatsapp', 'email', 'office_hours', 'address', 'map_embed', 'contact_is_verified']) => 'contact',
                 $errors->hasAny(['social_links', 'social_links.facebook', 'social_links.instagram', 'social_links.youtube', 'social_links.tiktok']) => 'social',
                 default => 'identity',
             };
@@ -94,12 +94,20 @@
                             <div class="admin-panel-heading"><h2 class="h5 fw-bold mb-1">Contacto y ubicación</h2><p class="text-secondary mb-0">Canales de atención, dirección y enlaces geográficos.</p></div>
                             <div class="row g-3">
                                 <div class="col-md-6"><label class="form-label" for="phone">Teléfono</label><input class="form-control" id="phone" name="phone" value="{{ old('phone', $settings->phone) }}" inputmode="tel" data-summary-field="phone"></div>
-                                <div class="col-md-6"><label class="form-label" for="whatsapp">WhatsApp</label><input class="form-control" id="whatsapp" name="whatsapp" value="{{ old('whatsapp', $settings->whatsapp) }}" inputmode="tel"></div>
+                                <div class="col-md-6"><label class="form-label" for="whatsapp">WhatsApp</label><input class="form-control @error('whatsapp') is-invalid @enderror" id="whatsapp" name="whatsapp" value="{{ old('whatsapp', $settings->whatsapp) }}" maxlength="255" placeholder="Número o https://chat.whatsapp.com/…">@error('whatsapp')<div class="invalid-feedback">{{ $message }}</div>@enderror<div class="form-text">Un número (se abre el chat) o el enlace de un grupo o canal de WhatsApp.</div></div>
                                 <div class="col-md-6"><label class="form-label" for="email">Correo electrónico</label><input class="form-control" id="email" name="email" type="email" value="{{ old('email', $settings->email) }}" data-summary-field="email"></div>
                                 <div class="col-md-6"><label class="form-label" for="office_hours">Horario de atención</label><input class="form-control" id="office_hours" name="office_hours" value="{{ old('office_hours', $settings->office_hours) }}"></div>
                                 <div class="col-12"><label class="form-label" for="address">Dirección</label><textarea class="form-control" id="address" name="address" rows="3" data-summary-field="address">{{ old('address', $settings->address) }}</textarea></div>
-                                <div class="col-md-6"><label class="form-label" for="location_url">Enlace de ubicación (HTTPS)</label><input class="form-control" id="location_url" name="location_url" type="url" value="{{ old('location_url', $settings->location_url) }}" placeholder="https://"></div>
-                                <div class="col-md-6"><label class="form-label" for="preregistration_url">Enlace de prerregistro (HTTPS)</label><input class="form-control" id="preregistration_url" name="preregistration_url" type="url" value="{{ old('preregistration_url', $settings->preregistration_url) }}" placeholder="https://"></div>
+                                <div class="col-12">
+                                    <label class="form-label" for="map_embed">Mapa de ubicación (Google Maps)</label>
+                                    <textarea class="form-control font-monospace small @error('map_embed') is-invalid @enderror" id="map_embed" name="map_embed" rows="2" placeholder='<iframe src="https://www.google.com/maps/embed?pb=…"></iframe>' data-map-embed-input>{{ old('map_embed', $settings->map_embed_url) }}</textarea>
+                                    @error('map_embed')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    <div class="form-text">En Google Maps: <strong>Compartir → Insertar un mapa → Copiar HTML</strong> y pégalo aquí. Solo se guarda la dirección del mapa.</div>
+                                    <div class="settings-map-preview mt-2" data-map-embed-preview @if (! $settings->map_embed_url) hidden @endif>
+                                        @if ($settings->map_embed_url)<iframe src="{{ $settings->map_embed_url }}" title="Vista previa del mapa" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>@endif
+                                    </div>
+                                    <p class="small text-danger mt-1 mb-0" data-map-embed-error hidden>Ese código no es un mapa de Google Maps. Copia el HTML de «Insertar un mapa».</p>
+                                </div>
                                 <div class="col-12"><input type="hidden" name="contact_is_verified" value="0"><div class="form-check form-switch"><input class="form-check-input" id="contact_is_verified" name="contact_is_verified" type="checkbox" value="1" @checked(old('contact_is_verified', $settings->contact_is_verified)) data-contact-verified><label class="form-check-label" for="contact_is_verified">Confirmé con el área responsable que los datos de contacto y enlaces se pueden publicar.</label></div><div class="form-text">Los datos permanecen ocultos al público hasta confirmar su publicación.</div></div>
                             </div>
                         </div>

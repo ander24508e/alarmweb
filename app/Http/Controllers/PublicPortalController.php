@@ -183,15 +183,6 @@ class PublicPortalController extends Controller
         ]);
     }
 
-    public function preregistration(): Response
-    {
-        $settings = SiteSetting::current();
-
-        abort_unless($settings->preregistration_url, 404);
-
-        return redirect()->away($settings->preregistration_url);
-    }
-
     public function sitemap(): Response
     {
         $settings = SiteSetting::current();

@@ -70,10 +70,7 @@
         @endif
         <p class="adm-list-hint d-none d-lg-block"><kbd>↑</kbd> <kbd>↓</kbd> para moverte · @can('content.update')<kbd>Enter</kbd> para editar · @endcan<kbd>/</kbd> para buscar</p>
     @elseif ($hasFilters)
-        <x-admin.empty-state icon="bi-search" title="Sin resultados">
-            No hay registros que coincidan con los filtros aplicados.
-            <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.content.index', ['type' => $contentType->value]) }}" data-adm-list-link>Limpiar filtros</a></x-slot:actions>
-        </x-admin.empty-state>
+        <x-admin.no-results>No hay registros que coincidan con la búsqueda.</x-admin.no-results>
     @else
         <x-admin.empty-state icon="bi-inbox" title="No hay contenido en esta vista.">
             Todavía no se ha creado ningún registro.

@@ -61,9 +61,7 @@
                     </div>
                     @if ($items->hasPages())<div class="adm-list-foot">{{ $items->onEachSide(1)->links() }}</div>@endif
                 @elseif ($hasFilters)
-                    <x-admin.empty-state icon="bi-search" title="Sin resultados">No hay mensajes que coincidan con la búsqueda.
-                        <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.support.index') }}">Limpiar filtros</a></x-slot:actions>
-                    </x-admin.empty-state>
+                    <x-admin.no-results>No hay mensajes que coincidan con la búsqueda.</x-admin.no-results>
                 @else
                     <x-admin.empty-state icon="bi-chat-left-text" title="No hay mensajes todavía.">Los mensajes que la ciudadanía envíe desde la página Soporte aparecerán aquí.</x-admin.empty-state>
                 @endif

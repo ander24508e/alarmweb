@@ -26,12 +26,20 @@ class SiteSettingsController extends Controller
             'short_name' => ['required', 'string', 'max:40'],
             'tagline' => ['required', 'string', 'max:180'],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9() .-]*$/'],
-            'whatsapp' => ['nullable', 'string', 'max:40', 'regex:/^[+0-9() .-]*$/'],
+            'whatsapp' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail): void {
+                $value = trim((string) $value);
+                if (! preg_match('/^[+0-9() .-]{7,40}$/', $value) && ! SiteSetting::isWhatsappLink($value)) {
+                    $fail('Escribe un número de teléfono o un enlace de WhatsApp (por ejemplo https://chat.whatsapp.com/…).');
+                }
+            }],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string', 'max:1000'],
             'office_hours' => ['nullable', 'string', 'max:180'],
-            'location_url' => ['nullable', 'url', 'starts_with:https://'],
-            'preregistration_url' => ['nullable', 'url', 'starts_with:https://'],
+            'map_embed' => ['nullable', 'string', 'max:5000', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (filled($value) && SiteSetting::extractMapEmbed((string) $value) === null) {
+                    $fail('Pega el código «Insertar un mapa» de Google Maps (empieza con <iframe src="https://www.google.com/maps/embed…).');
+                }
+            }],
             'hero_title' => ['required', 'string', 'max:180'],
             'hero_description' => ['required', 'string', 'max:1200'],
             'hero_cta_label' => ['required', 'string', 'max:80'],
@@ -66,12 +74,11 @@ class SiteSettingsController extends Controller
             'short_name' => $validated['short_name'],
             'tagline' => $validated['tagline'],
             'phone' => $validated['phone'] ?? null,
-            'whatsapp' => $validated['whatsapp'] ?? null,
+            'whatsapp' => filled($validated['whatsapp'] ?? null) ? trim($validated['whatsapp']) : null,
             'email' => $validated['email'] ?? null,
             'address' => $validated['address'] ?? null,
             'office_hours' => $validated['office_hours'] ?? null,
-            'location_url' => $validated['location_url'] ?? null,
-            'preregistration_url' => $validated['preregistration_url'] ?? null,
+            'map_embed_url' => SiteSetting::extractMapEmbed($validated['map_embed'] ?? null),
             'hero_title' => $validated['hero_title'],
             'hero_description' => $validated['hero_description'],
             'hero_cta_label' => $validated['hero_cta_label'],

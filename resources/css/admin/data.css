@@ -138,6 +138,15 @@
 .adm-list-hint { margin: 0; padding: .5rem 1rem; border-top: 1px solid var(--adm-border); color: var(--adm-muted); background: var(--adm-bg); font-size: .72rem; }
 .adm-list .adm-empty { padding: 3rem 1rem; }
 
+/* Búsqueda sin resultados: un solo texto centrado, sin tarjetas ni panel de detalle. */
+.adm-no-results { display: grid; justify-items: center; gap: .3rem; padding: clamp(3rem, 12vh, 7rem) 1rem; text-align: center; }
+.adm-no-results-title { margin: 0; color: var(--adm-ink); font-size: 1rem; font-weight: 700; }
+.adm-no-results-text { margin: 0; color: var(--adm-muted); font-size: .875rem; }
+.adm-split:has(.adm-no-results) { grid-template-columns: minmax(0, 1fr); }
+.adm-split:has(.adm-no-results) .adm-detail { display: none; }
+.adm-split:has(.adm-no-results) .adm-list { border-color: transparent; background: transparent; box-shadow: none; }
+.adm-list:has(.adm-no-results) > :not(.adm-no-results) { display: none; }
+
 .adm-icon-btn-sm { width: 30px; height: 30px; color: var(--adm-muted); font-size: 1rem; }
 .adm-icon-btn-sm:hover { color: var(--adm-primary); }
 .adm-icon-btn-sm[aria-pressed="true"] { color: var(--adm-primary); background: var(--adm-panel); }

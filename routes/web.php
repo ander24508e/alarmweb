@@ -24,7 +24,6 @@ Route::get('/pagina/{slug}', [PublicPortalController::class, 'page'])->name('pag
 Route::get('/contacto', [PublicPortalController::class, 'contact'])->name('contact.show');
 Route::get('/soporte', [SupportController::class, 'show'])->name('support.show');
 Route::post('/soporte', [SupportController::class, 'store'])->middleware('throttle:20,1')->name('support.store');
-Route::get('/preregistro', [PublicPortalController::class, 'preregistration'])->name('preregistration');
 Route::get('/sitemap.xml', [PublicPortalController::class, 'sitemap'])->name('sitemap');
 Route::get('/r/{slug}', ShortRedirectController::class)->where('slug', '[A-Za-z0-9_-]+')->name('short-redirect');
 

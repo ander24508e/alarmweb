@@ -216,3 +216,51 @@ document.querySelectorAll('form[data-adm-autosubmit]').forEach((form) => {
         }
     } catch { /* sin almacenamiento */ }
 });
+
+// Configuración → Contacto: vista previa del mapa de Google Maps al pegar
+// el <iframe> o su enlace. Misma regla que SiteSetting::extractMapEmbed().
+const mapInput = document.querySelector('[data-map-embed-input]');
+
+if (mapInput) {
+    const preview = document.querySelector('[data-map-embed-preview]');
+    const error = document.querySelector('[data-map-embed-error]');
+
+    const extractMapEmbed = (raw) => {
+        let value = raw.trim();
+        if (!value) return null;
+        const match = value.match(/\bsrc\s*=\s*(["'])(.*?)\1/is);
+        if (match) value = match[2];
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = value;
+        value = textarea.value.trim();
+        try {
+            const url = new URL(value);
+            const hostOk = ['www.google.com', 'google.com', 'maps.google.com'].includes(url.hostname.toLowerCase());
+            if (url.protocol !== 'https:' || !hostOk || !url.pathname.startsWith('/maps/embed') || url.username || url.password) return null;
+            return url.href;
+        } catch {
+            return null;
+        }
+    };
+
+    let current = preview?.querySelector('iframe')?.src ?? null;
+
+    const updatePreview = () => {
+        const src = extractMapEmbed(mapInput.value);
+        const invalid = mapInput.value.trim() !== '' && src === null;
+        if (error) error.hidden = !invalid;
+        if (!preview) return;
+        preview.hidden = src === null;
+        if (src === null || src === current) return;
+        current = src;
+        const frame = document.createElement('iframe');
+        frame.src = src;
+        frame.title = 'Vista previa del mapa';
+        frame.loading = 'lazy';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.allowFullscreen = true;
+        preview.replaceChildren(frame);
+    };
+
+    mapInput.addEventListener('input', updatePreview);
+}

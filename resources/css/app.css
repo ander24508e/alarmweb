@@ -194,6 +194,9 @@ html.motion-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0
 .contact-row h2 { margin-bottom: .25rem; }
 .contact-row p { color: var(--institutional-muted); }
 .contact-pending { padding: 2rem 1rem; color: var(--institutional-muted); text-align: center; }
+.contact-map { overflow: hidden; aspect-ratio: 16 / 7; border-radius: calc(var(--institutional-radius) - 4px); background: #f2f0f5; }
+.contact-map iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 767.98px) { .contact-map { aspect-ratio: 4 / 3; } }
 .social-list { display: grid; gap: .8rem; }
 .social-list a { color: var(--institutional-primary); font-weight: 700; text-decoration: none; }
 .social-list a:hover { text-decoration: underline; text-underline-offset: .2em; }

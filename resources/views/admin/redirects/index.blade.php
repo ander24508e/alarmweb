@@ -70,9 +70,7 @@
                     </div>
                     @if ($items->hasPages())<div class="adm-list-foot">{{ $items->onEachSide(1)->links() }}</div>@endif
                 @elseif ($hasFilters)
-                    <x-admin.empty-state icon="bi-search" title="Sin resultados">No hay enlaces que coincidan con la búsqueda.
-                        <x-slot:actions><a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.redirects.index') }}">Limpiar filtros</a></x-slot:actions>
-                    </x-admin.empty-state>
+                    <x-admin.no-results>No hay enlaces que coincidan con la búsqueda.</x-admin.no-results>
                 @else
                     <x-admin.empty-state icon="bi-link-45deg" title="No hay enlaces cortos todavía.">@can('redirects.create') Crea el primero con el formulario. @else Todavía no se ha creado ninguno. @endcan</x-admin.empty-state>
                 @endif

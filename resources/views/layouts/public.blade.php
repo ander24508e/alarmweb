@@ -63,10 +63,8 @@
             <div class="d-flex flex-column flex-md-row justify-content-between gap-2 text-white-50 small"><span>© {{ now()->year }} {{ $settings->short_name }}</span><a class="footer-admin-link" href="{{ route('login') }}">Administración</a></div>
         </div>
     </footer>
-    @if ($settings->contact_is_verified && $settings->whatsapp)
-        @php($whatsappDigits = preg_replace('/\D/', '', $settings->whatsapp))
-        @if (str_starts_with($whatsappDigits, '0')) @php($whatsappDigits = '593'.substr($whatsappDigits, 1)) @endif
-        @if ($whatsappDigits)<a class="whatsapp-float" href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>@endif
+    @if ($settings->contact_is_verified && ($whatsappUrl = $settings->whatsappUrl()))
+        <a class="whatsapp-float" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $settings->whatsappIsLink() ? 'Unirse al grupo de WhatsApp' : 'Escribir por WhatsApp' }}"><i class="bi bi-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a>
     @endif
 </body>
 </html>
