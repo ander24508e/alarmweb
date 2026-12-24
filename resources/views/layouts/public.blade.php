@@ -43,7 +43,6 @@
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('news.*') ? 'active' : '' }}" href="{{ route('news.index') }}" @if (request()->routeIs('news.*')) aria-current="page" @endif>Noticias</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('campaigns.*') ? 'active' : '' }}" href="{{ route('campaigns.index') }}" @if (request()->routeIs('campaigns.*')) aria-current="page" @endif>Campañas</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('contact.show') ? 'active' : '' }}" href="{{ route('contact.show') }}" @if (request()->routeIs('contact.show')) aria-current="page" @endif>Contacto</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('support.*') ? 'active' : '' }}" href="{{ route('support.show') }}" @if (request()->routeIs('support.*')) aria-current="page" @endif>Soporte</a></li>
                     <li class="nav-item ms-lg-2"><a class="btn btn-accent btn-sm px-3" href="{{ route('community.page') }}">Conoce el programa</a></li>
                 </ul>
             </div>
@@ -54,8 +53,9 @@
         <div class="container">
             <div class="row g-4 align-items-start">
                 <div class="col-lg-6"><strong class="footer-name">{{ $settings->institution_name }}</strong><p class="text-white-50 mt-2 mb-0">{{ $settings->tagline }}</p></div>
-                <div class="col-6 col-lg-3"><h2 class="h6 fw-bold">Información</h2><ul class="footer-links list-unstyled"><li><a href="{{ route('transparency.index') }}">Transparencia</a></li><li><a href="{{ route('faq.index') }}">Preguntas frecuentes</a></li><li><a href="{{ route('contact.show') }}">Contactos</a></li><li><a href="{{ route('support.show') }}">Soporte</a></li></ul></div>
+                <div class="col-6 col-lg-3"><h2 class="h6 fw-bold">Información</h2><ul class="footer-links list-unstyled"><li><a href="{{ route('transparency.index') }}">Transparencia</a></li><li><a href="{{ route('faq.index') }}">Preguntas frecuentes</a></li><li><a href="{{ route('contact.show') }}">Contactos</a></li></ul></div>
                 <div class="col-6 col-lg-3"><h2 class="h6 fw-bold">Contacto</h2>@if ($settings->contact_is_verified && $settings->phone)<a class="footer-contact" href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->phone) }}">{{ $settings->phone }}</a>@else<p class="text-white-50 small">Datos de contacto pendientes de confirmación institucional.</p>@endif
+                    <ul class="footer-links list-unstyled mt-3 mb-0"><li><a href="{{ route('support.show') }}"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>Soporte: déjanos un mensaje</a></li></ul>
                     @if ($settings->social_links)<div class="d-flex gap-3 mt-3">@foreach ($settings->social_links as $network => $url)@if ($url)<a class="social-link" href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($network) }}"><i class="bi bi-{{ $network }}" aria-hidden="true"></i></a>@endif @endforeach</div>@endif
                 </div>
             </div>
