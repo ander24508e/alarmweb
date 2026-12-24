@@ -1,0 +1,11 @@
+{{-- Panel de filtros que baja debajo de la barra al pulsar <x-admin.filter-toggle>.
+     Va dentro del formulario de filtros para que los selectores se envíen con él.
+     Arranca cerrado y recuerda si se dejó abierto (resources/js/admin/filters.js).
+     Uso: <x-admin.filter-drawer id="admFilters" :clear-url="…" :active="2">…selectores…</x-admin.filter-drawer> --}}
+@props(['id', 'clearUrl', 'active' => 0])
+<div {{ $attributes->class('adm-filter-drawer') }} id="{{ $id }}" data-adm-filter-drawer role="group" aria-label="Filtros">
+    <div class="adm-filter-drawer-inner">
+        <div class="adm-filter-drawer-fields">{{ $slot }}</div>
+        <a class="adm-filter-clear" href="{{ $clearUrl }}" data-adm-filter-clear @if ($active === 0) hidden @endif><i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar filtros</a>
+    </div>
+</div>

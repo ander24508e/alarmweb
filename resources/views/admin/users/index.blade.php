@@ -8,6 +8,7 @@
     $actor = auth()->user();
     $tz = 'America/Guayaquil';
     $hasFilters = $search !== '' || $state !== '' || $roleFilter;
+    $activeFilters = ($roleFilter ? 1 : 0) + ($state !== '' ? 1 : 0);
     $roleOptions = ['' => 'Todos los roles'] + $roles->pluck('name', 'id')->all();
     $canChangeAccess = $editing->exists ? AccountRules::canChangeAccess($actor, $editing) : true;
     $selectedRoleId = (int) old('role_id', $editing->roles->first()?->id ?? $assignableRoles->firstWhere('name', \App\Models\Role::USER)?->id);
@@ -20,14 +21,17 @@
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.users.index') }}" role="search" aria-label="Filtrar usuarios" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre o correo…" label="Buscar usuarios" />
-        <x-admin.toolbar-select name="rol" label="Rol" :options="$roleOptions" :selected="(string) $roleFilter" />
-        <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\UserAdminController::STATES" :selected="$state" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
+            <x-admin.filter-toggle target="admFilters" :active="$activeFilters" />
             @can('users.create')
                 <a class="btn btn-light" href="{{ route('admin.users.index', ['nuevo' => 1]) }}" data-shortcut="create"><i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario <kbd class="adm-kbd-inline">N</kbd></a>
             @endcan
         </div>
+        <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.users.index', array_filter(['q' => $search]))" :active="$activeFilters">
+            <x-admin.toolbar-select name="rol" label="Rol" :options="$roleOptions" :selected="(string) $roleFilter" />
+            <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\UserAdminController::STATES" :selected="$state" />
+        </x-admin.filter-drawer>
     </form>
 @endsection
 

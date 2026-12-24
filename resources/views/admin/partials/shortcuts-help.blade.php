@@ -24,6 +24,7 @@
                 <h3>Listados</h3>
                 <dl class="adm-shortcut-list">
                     <div><dt>Buscar en el listado</dt><dd><kbd>/</kbd></dd></div>
+                    <div><dt>Mostrar u ocultar filtros</dt><dd><kbd>F</kbd></dd></div>
                     <div><dt>Crear un registro</dt><dd><kbd>N</kbd></dd></div>
                     <div><dt>Registro anterior / siguiente</dt><dd><kbd>↑</kbd><kbd>↓</kbd> o <kbd>K</kbd><kbd>J</kbd></dd></div>
                     <div><dt>Editar el seleccionado</dt><dd><kbd>Enter</kbd> o <kbd>E</kbd></dd></div>

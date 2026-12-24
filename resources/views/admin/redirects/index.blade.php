@@ -18,6 +18,7 @@
     ];
     $current = ! $showForm && $selected ? $linkData($selected) : null;
     $hasFilters = $search !== '' || $state !== '';
+    $activeFilters = $state !== '' ? 1 : 0;
 @endphp
 
 @section('heading')
@@ -27,13 +28,16 @@
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.redirects.index') }}" role="search" aria-label="Filtrar enlaces" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre, destino o descripción…" label="Buscar enlaces" />
-        <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\RedirectAdminController::STATES" :selected="$state" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
+            <x-admin.filter-toggle target="admFilters" :active="$activeFilters" />
             @can('redirects.create')
             <a class="btn btn-light" href="{{ route('admin.redirects.index', ['nuevo' => 1]) }}" data-shortcut="create"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo enlace <kbd class="adm-kbd-inline">N</kbd></a>
             @endcan
         </div>
+        <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.redirects.index', array_filter(['q' => $search]))" :active="$activeFilters">
+            <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\RedirectAdminController::STATES" :selected="$state" />
+        </x-admin.filter-drawer>
     </form>
 @endsection
 

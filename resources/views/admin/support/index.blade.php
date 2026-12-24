@@ -7,6 +7,7 @@
 @php
     $tz = 'America/Guayaquil';
     $hasFilters = $search !== '' || $state !== '' || $subject !== '';
+    $activeFilters = ($state !== '' ? 1 : 0) + ($subject !== '' ? 1 : 0);
     $subjectOptions = ['' => 'Todos'] + SupportMessage::SUBJECTS;
     $keep = array_filter(['q' => $search, 'estado' => $state, 'asunto' => $subject]);
 @endphp
@@ -18,12 +19,15 @@
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.support.index') }}" role="search" aria-label="Filtrar mensajes" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre, correo o mensaje…" label="Buscar mensajes" />
-        <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\SupportAdminController::STATES" :selected="$state" />
-        <x-admin.toolbar-select name="asunto" label="Asunto" :options="$subjectOptions" :selected="$subject" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
+            <x-admin.filter-toggle target="admFilters" :active="$activeFilters" />
             <a class="btn btn-light" href="{{ route('support.show') }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver formulario</a>
         </div>
+        <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.support.index', array_filter(['q' => $search]))" :active="$activeFilters">
+            <x-admin.toolbar-select name="estado" label="Estado" :options="\App\Http\Controllers\Admin\SupportAdminController::STATES" :selected="$state" />
+            <x-admin.toolbar-select name="asunto" label="Asunto" :options="$subjectOptions" :selected="$subject" />
+        </x-admin.filter-drawer>
     </form>
 @endsection
 

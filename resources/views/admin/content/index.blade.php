@@ -7,6 +7,7 @@
     $filterOptions = collect(\App\Http\Controllers\Admin\ContentAdminController::FILTERS)
         ->map(fn ($label, $key) => $label.' ('.($counts[$key] ?? 0).')')->all();
     $sortOptions = collect(\App\Http\Controllers\Admin\ContentAdminController::SORTS)->map(fn ($sort) => $sort[0])->all();
+    $activeFilters = ($filters['filter'] !== 'all' ? 1 : 0) + ($filters['periodo'] !== '' ? 1 : 0) + ($filters['orden'] !== 'recientes' ? 1 : 0);
     $createUrl = route('admin.content.create', ['type' => $contentType->value]).($listQuery !== '' ? '?back='.urlencode($listQuery) : '');
 @endphp
 
@@ -17,11 +18,9 @@
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.content.index', ['type' => $contentType->value]) }}" role="search" aria-label="Filtrar {{ mb_strtolower($contentType->label()) }}" data-adm-filters data-adm-list-target="#contentList">
         <x-admin.search-field :value="$filters['q']" placeholder="Buscar por título, dirección o categoría…" label="Buscar {{ mb_strtolower($contentType->label()) }}" />
-        <x-admin.toolbar-select name="filter" label="Estado" :options="$filterOptions" :selected="$filters['filter']" />
-        <x-admin.toolbar-select name="periodo" label="Modificación" :options="\App\Http\Controllers\Admin\ContentAdminController::PERIODS" :selected="$filters['periodo']" />
-        <x-admin.toolbar-select name="orden" label="Orden" :options="$sortOptions" :selected="$filters['orden']" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
+            <x-admin.filter-toggle target="admFilters" :active="$activeFilters" />
             @if ($singleOffering)
                 @can('content.update')
                 <a class="btn btn-light" href="{{ route('admin.content.edit', ['type' => $contentType->value, 'id' => $singleOffering->id]) }}" data-shortcut="create"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar ficha del programa</a>
@@ -32,6 +31,11 @@
                 @endcan
             @endif
         </div>
+        <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.content.index', array_filter(['type' => $contentType->value, 'q' => $filters['q']]))" :active="$activeFilters">
+            <x-admin.toolbar-select name="filter" label="Estado" :options="$filterOptions" :selected="$filters['filter']" />
+            <x-admin.toolbar-select name="periodo" label="Modificación" :options="\App\Http\Controllers\Admin\ContentAdminController::PERIODS" :selected="$filters['periodo']" />
+            <x-admin.toolbar-select name="orden" label="Orden" :options="$sortOptions" :selected="$filters['orden']" />
+        </x-admin.filter-drawer>
     </form>
 @endsection
 

@@ -131,7 +131,7 @@ document.addEventListener('keydown', (event) => {
         pendingIndicator = document.createElement('div');
         pendingIndicator.className = 'adm-key-pending';
         pendingIndicator.setAttribute('role', 'status');
-        pendingIndicator.textContent = 'Ir a… R Resumen · A Alarmas · P Publicaciones · M Recursos · C Configuración';
+        pendingIndicator.textContent = 'Ir a… R Resumen · A Alarmas · P Publicaciones · M Recursos · S Soporte · C Configuración · U Acceso';
         document.body.append(pendingIndicator);
         return;
     }
@@ -151,6 +151,12 @@ document.addEventListener('keydown', (event) => {
         if (create) {
             event.preventDefault();
             create.click();
+        }
+    } else if (key === 'f') {
+        const filters = document.querySelector('[data-adm-filter-toggle]');
+        if (filters) {
+            event.preventDefault();
+            filters.click();
         }
     } else if (event.key === '[') {
         document.querySelector('[data-adm-sidebar-toggle]')?.click();

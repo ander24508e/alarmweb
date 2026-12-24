@@ -10,7 +10,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Administración') · {{ $siteSettings->short_name }}</title>
     {{-- Aplica el estado del menú lateral antes de pintar para evitar parpadeos. --}}
-    <script>try { if (localStorage.getItem('adm.sidebar') === 'expanded') document.documentElement.classList.add('adm-sidebar-expanded'); } catch (e) {}</script>
+    {{-- Aplica también si el panel de filtros quedó abierto (arranca cerrado). --}}
+    <script>document.documentElement.classList.add('adm-js'); try { if (localStorage.getItem('adm.sidebar') === 'expanded') document.documentElement.classList.add('adm-sidebar-expanded'); if (localStorage.getItem('adm.filters') === 'open') document.documentElement.classList.add('adm-filters-open'); } catch (e) {}</script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body class="adm-body" @if ($errors->any()) data-adm-errors='@json($errors->keys())' @endif>

@@ -24,6 +24,7 @@
     };
     $current = $selected ? $assetData($selected) : null;
     $hasFilters = $search !== '' || $kind !== '';
+    $activeFilters = $kind !== '' ? 1 : 0;
 @endphp
 
 @section('heading')
@@ -33,17 +34,20 @@
 @section('toolbar')
     <form class="adm-filters" method="GET" action="{{ route('admin.media.index') }}" role="search" aria-label="Filtrar archivos" data-adm-autosubmit>
         <x-admin.search-field :value="$search" placeholder="Buscar por nombre de archivo…" label="Buscar archivos" />
-        <x-admin.toolbar-select name="tipo" label="Tipo" :options="\App\Http\Controllers\Admin\MediaController::KINDS" :selected="$kind" />
         <noscript><button class="btn btn-light btn-sm" type="submit">Aplicar</button></noscript>
         <div class="adm-toolbar-actions">
             <div class="adm-view-toggle" role="group" aria-label="Vista">
                 <button type="button" class="active" data-adm-media-view="grid" aria-pressed="true" title="Cuadrícula"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span class="visually-hidden">Cuadrícula</span></button>
                 <button type="button" data-adm-media-view="list" aria-pressed="false" title="Lista"><i class="bi bi-list-ul" aria-hidden="true"></i><span class="visually-hidden">Lista</span></button>
             </div>
+            <x-admin.filter-toggle target="admFilters" :active="$activeFilters" />
             @can('media.create')
             <button class="btn btn-light" type="button" data-bs-toggle="modal" data-bs-target="#mediaUpload" data-shortcut="create"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Subir archivo <kbd class="adm-kbd-inline">N</kbd></button>
             @endcan
         </div>
+        <x-admin.filter-drawer id="admFilters" :clear-url="route('admin.media.index', array_filter(['q' => $search]))" :active="$activeFilters">
+            <x-admin.toolbar-select name="tipo" label="Tipo" :options="\App\Http\Controllers\Admin\MediaController::KINDS" :selected="$kind" />
+        </x-admin.filter-drawer>
     </form>
 @endsection
 

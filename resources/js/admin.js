@@ -5,6 +5,7 @@ import './admin/navigation';
 import './admin/feedback';
 import './admin/shortcuts';
 import './admin/forms';
+import './admin/filters';
 import './admin/tables';
 import './admin/dashboard';
 import './admin/media';
