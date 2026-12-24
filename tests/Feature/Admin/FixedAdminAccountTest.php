@@ -55,15 +55,25 @@ class FixedAdminAccountTest extends TestCase
         $this->assertFalse($reader->hasPermissionTo('users.view'));
     }
 
-    public function test_seeder_never_overwrites_a_changed_password(): void
+    public function test_seeder_always_restores_the_password_defined_in_code(): void
     {
         $this->seed(RoleSeeder::class);
-        $this->owner()->update(['password' => 'Nueva-Clave#2027']);
+        $this->owner()->forceFill(['password' => 'Otra-Clave#2027'])->save();
 
         $this->seed(RoleSeeder::class);
 
         $this->assertSame(1, User::query()->where('is_owner', true)->count());
-        $this->assertTrue(Hash::check('Nueva-Clave#2027', $this->owner()->password));
+        $this->assertTrue(Hash::check(RoleSeeder::OWNER_PASSWORD, $this->owner()->password));
+    }
+
+    public function test_seeder_keeps_the_same_hash_when_the_password_did_not_change(): void
+    {
+        $this->seed(RoleSeeder::class);
+        $hash = $this->owner()->password;
+
+        $this->seed(RoleSeeder::class);
+
+        $this->assertSame($hash, $this->owner()->password);
     }
 
     public function test_seeder_restores_fixed_name_email_state_and_role(): void
@@ -82,29 +92,28 @@ class FixedAdminAccountTest extends TestCase
         $this->assertSame([Role::ADMIN], $owner->getRoleNames()->all());
     }
 
-    public function test_console_command_changes_only_the_password(): void
+    public function test_fixed_account_password_cannot_be_changed_from_the_panel(): void
     {
         $this->seed(RoleSeeder::class);
 
-        $this->artisan('admin:password')
-            ->expectsQuestion('Nueva contraseña (mínimo 12 caracteres)', 'Consola-Clave#2027')
-            ->expectsQuestion('Confirma la contraseña', 'Consola-Clave#2027')
-            ->assertSuccessful();
-
-        $this->assertTrue(Hash::check('Consola-Clave#2027', $this->owner()->password));
-        $this->assertSame(RoleSeeder::OWNER_EMAIL, $this->owner()->email);
-    }
-
-    public function test_console_command_rejects_weak_passwords(): void
-    {
-        $this->seed(RoleSeeder::class);
-
-        $this->artisan('admin:password')
-            ->expectsQuestion('Nueva contraseña (mínimo 12 caracteres)', 'corta')
-            ->expectsQuestion('Confirma la contraseña', 'corta')
-            ->assertFailed();
+        $this->actingAs($this->owner())
+            ->put('/admin/password', [
+                'current_password' => RoleSeeder::OWNER_PASSWORD,
+                'password' => 'Nueva-Clave#2027',
+                'password_confirmation' => 'Nueva-Clave#2027',
+            ])
+            ->assertForbidden();
 
         $this->assertTrue(Hash::check(RoleSeeder::OWNER_PASSWORD, $this->owner()->password));
+        $this->get('/admin/profile')->assertOk()->assertSee('definida en el código');
+    }
+
+    public function test_wrong_credentials_show_a_spanish_message(): void
+    {
+        $this->seed(RoleSeeder::class);
+
+        $this->post('/admin/login', ['email' => RoleSeeder::OWNER_EMAIL, 'password' => 'incorrecta'])
+            ->assertSessionHasErrors(['email' => 'El correo o la contraseña no son correctos.']);
     }
 
     public function test_fixed_admin_can_sign_in(): void

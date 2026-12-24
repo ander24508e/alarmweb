@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Support\Permissions\PermissionCatalog;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -17,10 +18,10 @@ use Spatie\Permission\PermissionRegistrar;
  *  - cada arranque del contenedor        (deploy/entrypoint.sh)
  *
  * Es idempotente. No crea usuarios de prueba: solo la cuenta fija.
- * En una base nueva la cuenta fija siempre arranca con estas credenciales;
- * si ya existe, se restablecen nombre, correo, estado y rol, pero la
- * contraseña que se haya cambiado desde "Mi cuenta" o con
- * `php artisan admin:password` se conserva.
+ * Las credenciales de la cuenta fija viven solo aquí, en el código: cada
+ * ejecución restablece su nombre, correo, contraseña, estado y rol. Para
+ * cambiarlas se editan estas constantes y se despliega; no hay que hacer
+ * nada en la terminal ni en el panel.
  */
 class RoleSeeder extends Seeder
 {
@@ -38,7 +39,13 @@ class RoleSeeder extends Seeder
 
         $owner = User::query()->where('is_owner', true)->first()
             ?? User::query()->where('email', self::OWNER_EMAIL)->first()
-            ?? new User(['password' => self::OWNER_PASSWORD]);
+            ?? new User;
+
+        // La contraseña siempre es la del código. Solo se vuelve a cifrar si
+        // cambió, para no invalidar sesiones abiertas en cada arranque.
+        if (! $owner->exists || ! Hash::check(self::OWNER_PASSWORD, (string) $owner->password)) {
+            $owner->password = self::OWNER_PASSWORD;
+        }
 
         $owner->forceFill([
             'name' => self::OWNER_NAME,

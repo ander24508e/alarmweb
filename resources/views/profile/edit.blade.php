@@ -9,7 +9,7 @@
         <div class="col-12 col-xl-6">
             <section class="admin-card h-100">
                 <h2 class="h5 fw-bold">Datos de la cuenta</h2>
-                <p class="text-secondary small">{{ $user->isOwner() ? 'Cuenta administrativa fija del portal. El nombre y el correo no se pueden modificar.' : 'El nombre, el correo y el rol los gestiona un administrador desde Usuarios.' }}</p>
+                <p class="text-secondary small">{{ $user->isOwner() ? 'Cuenta administrativa fija del portal. El nombre, el correo y la contraseña están definidos en el código.' : 'El nombre, el correo y el rol los gestiona un administrador desde Usuarios.' }}</p>
                 <dl class="vstack gap-3 mb-0">
                     <div><dt class="form-label mb-1">Nombre</dt><dd class="form-control bg-light mb-0">{{ $user->name }}</dd></div>
                     <div><dt class="form-label mb-1">Correo electrónico</dt><dd class="form-control bg-light mb-0">{{ $user->email }}</dd></div>
@@ -20,6 +20,9 @@
         <div class="col-12 col-xl-6">
             <section class="admin-card h-100">
                 <h2 class="h5 fw-bold">Cambiar contraseña</h2>
+                @if ($user->isOwner())
+                    <p class="text-secondary small mb-0"><i class="bi bi-lock" aria-hidden="true"></i> La contraseña de la cuenta principal está definida en el código del sistema y se restablece en cada despliegue. No se cambia desde el panel.</p>
+                @else
                 <p class="text-secondary small">Usa 12 caracteres o más, con mayúsculas, minúsculas, números y símbolos.</p>
                 <form method="POST" action="{{ route('password.update') }}" class="vstack gap-3">
                     @csrf @method('PUT')
@@ -29,6 +32,7 @@
                     @if ($errors->has('current_password') || $errors->has('password'))<p class="text-danger small mb-0">{{ $errors->first('current_password') ?: $errors->first('password') }}</p>@endif
                     <button class="btn btn-institutional align-self-start">Actualizar contraseña</button>
                 </form>
+                @endif
             </section>
         </div>
     </div>
