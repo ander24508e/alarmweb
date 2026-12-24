@@ -26,9 +26,9 @@ class RoleSeeder extends Seeder
 {
     public const OWNER_NAME = 'Administrador CSCM-SD';
 
-    public const OWNER_EMAIL = 'admin@cscm-sd.local';
+    public const OWNER_EMAIL = 'administrador@cscm-sd.gob.ec';
 
-    public const OWNER_PASSWORD = 'CscmSD-Admin#2026';
+    public const OWNER_PASSWORD = 'Cscm.m1db8zn!3AjCgv3';
 
     public function run(): void
     {
